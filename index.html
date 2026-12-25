@@ -5,1072 +5,298 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#020805">
 <title>JUSTL SECURITY | Cyber Intelligence</title>
-
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-
-:root{
---green:#00ff70;
---dark:#020805;
---panel:rgba(3,17,9,.93);
---border:#17532d;
---text:#e5ffe9;
---muted:#8eae98;
-}
-
-html{scroll-behavior:smooth}
-
-body{
-background:var(--dark);
-color:var(--text);
-font-family:Arial,sans-serif;
-min-height:100vh;
-overflow-x:hidden;
-}
-
-.background,.bg-overlay,.grid{
-position:fixed;
-inset:0;
-pointer-events:none;
-}
-
-.background{
-z-index:0;
-background:url("https://raw.githubusercontent.com/arumnasha388-oss/justl-security-v2/main/anonymous-bg.gif") center/cover no-repeat;
-}
-
-.bg-overlay{
-z-index:1;
-background:linear-gradient(90deg,rgba(0,5,2,.82),rgba(0,8,3,.48),rgba(0,5,2,.82));
-}
-
-.grid{
-z-index:2;
-background-image:
-linear-gradient(rgba(0,255,100,.045) 1px,transparent 1px),
-linear-gradient(90deg,rgba(0,255,100,.045) 1px,transparent 1px);
-background-size:35px 35px;
-}
-
-.grid:after{
-content:"";
-position:absolute;
-left:0;
-right:0;
-height:2px;
-background:rgba(0,255,100,.2);
-box-shadow:0 0 15px var(--green);
-animation:scan 8s linear infinite;
-}
-
-@keyframes scan{
-0%{top:-5%}
-100%{top:105%}
-}
-
-/* SIDEBAR */
-
-.sidebar{
-position:fixed;
-left:0;
-top:0;
-bottom:0;
-width:250px;
-padding:25px 15px;
-background:rgba(2,12,7,.97);
-backdrop-filter:blur(15px);
-border-right:1px solid var(--border);
-z-index:1002;
-overflow-y:auto;
-}
-
-.logo{
-font-size:22px;
-font-weight:900;
-text-align:center;
-letter-spacing:2px;
-color:var(--green);
-text-shadow:0 0 15px rgba(0,255,100,.5);
-}
-
-.subtitle{
-text-align:center;
-font-size:9px;
-letter-spacing:3px;
-color:#77a987;
-margin:8px 0 35px;
-}
-
-.label{
-font-size:10px;
-letter-spacing:2px;
-color:#568768;
-margin:22px 10px 10px;
-}
-
-.menu{
-display:block;
-width:100%;
-padding:13px;
-margin:5px 0;
-background:transparent;
-border:1px solid transparent;
-border-radius:7px;
-color:#a7c2ad;
-text-align:left;
-font-size:13px;
-cursor:pointer;
-transition:.2s;
-}
-
-.menu:hover,.menu.active{
-background:rgba(0,255,100,.10);
-border-color:#176b36;
-color:var(--green);
-}
-
-/* MAIN */
-
-.main{
-position:relative;
-z-index:3;
-margin-left:250px;
-padding:30px;
-min-height:100vh;
-}
-
-.top{
-display:flex;
-align-items:center;
-gap:15px;
-margin-bottom:30px;
-}
-
-.top h2{
-font-size:20px;
-flex:1;
-}
-
-.status{
-font-size:10px;
-color:var(--green);
-border:1px solid var(--border);
-padding:10px 13px;
-border-radius:20px;
-white-space:nowrap;
-}
-
-.hamburger{
-display:none;
-background:#092515;
-border:1px solid var(--border);
-color:var(--green);
-font-size:22px;
-padding:8px 13px;
-border-radius:7px;
-cursor:pointer;
-}
-
-/* CONTENT */
-
-.hero{
-padding:35px;
-border:1px solid var(--border);
-border-radius:12px;
-background:rgba(2,20,9,.85);
-backdrop-filter:blur(8px);
-margin-bottom:22px;
-}
-
-.hero h1{
-font-size:30px;
-color:var(--green);
-letter-spacing:2px;
-margin-bottom:12px;
-}
-
-.hero p{
-color:#a3c4ac;
-font-size:13px;
-line-height:1.8;
-}
-
-.cards{
-display:grid;
-grid-template-columns:repeat(4,1fr);
-gap:15px;
-margin-bottom:22px;
-}
-
-.card,.panel{
-background:var(--panel);
-backdrop-filter:blur(10px);
-border:1px solid var(--border);
-border-radius:10px;
-padding:20px;
-}
-
-.card{transition:.2s}
-
-.card:hover{
-transform:translateY(-4px);
-border-color:var(--green);
-}
-
-.card small{
-font-size:10px;
-color:var(--muted);
-}
-
-.card h2{
-font-size:27px;
-color:var(--green);
-margin-top:13px;
-}
-
-.panel{margin-bottom:20px}
-
-.panel h3{
-font-size:14px;
-color:var(--green);
-margin-bottom:18px;
-}
-
-.page{
-display:none;
-animation:pageIn .3s ease;
-}
-
-.page.active{display:block}
-
-@keyframes pageIn{
-from{opacity:0;transform:translateY(10px)}
-to{opacity:1;transform:translateY(0)}
-}
-
-/* INPUT */
-
-input,textarea{
-display:block;
-width:100%;
-background:#020905;
-border:1px solid #205b34;
-padding:14px;
-border-radius:7px;
-color:white;
-margin:9px 0;
-font-family:Arial,sans-serif;
-font-size:13px;
-outline:none;
-}
-
-input:focus,textarea:focus{
-border-color:var(--green);
-box-shadow:0 0 12px rgba(0,255,100,.15);
-}
-
-textarea{resize:vertical}
-
-/* BUTTON */
-
-.action{
-background:#00d95e;
-border:0;
-padding:13px 20px;
-border-radius:7px;
-color:#001b09;
-font-weight:bold;
-cursor:pointer;
-margin-top:8px;
-transition:.2s;
-}
-
-.action:hover{
-background:var(--green);
-box-shadow:0 0 18px rgba(0,255,100,.3);
-}
-
-.action:disabled{
-opacity:.5;
-cursor:not-allowed;
-}
-
-/* RESULTS */
-
-.result{
-font-size:12px;
-color:#a0c2aa;
-line-height:1.8;
-margin-top:15px;
-overflow-wrap:anywhere;
-}
-
-.report{
-padding:15px;
-margin-top:12px;
-background:#091b0e;
-border:1px solid #174d29;
-border-radius:7px;
-}
-
-.report strong{color:var(--green)}
-
-.delete{
-background:#431313;
-color:#ffaaaa;
-border:0;
-padding:7px 10px;
-border-radius:5px;
-margin-top:8px;
-cursor:pointer;
-}
-
-.scan-status{
-font-size:25px;
-font-weight:900;
-margin:15px 0;
-letter-spacing:2px;
-}
-
-.scan-grid{
-display:grid;
-grid-template-columns:repeat(2,minmax(0,1fr));
-gap:10px;
-margin-top:18px;
-}
-
-.scan-box{
-background:#031008;
-border:1px solid #174d29;
-padding:15px;
-border-radius:8px;
-}
-
-.scan-box small{
-color:var(--muted);
-font-size:10px;
-}
-
-.scan-box h2{
-font-size:25px;
-margin-top:8px;
-color:var(--green);
-}
-
-.scan-note{
-font-size:11px;
-color:#8eae98;
-margin-top:18px;
-line-height:1.8;
-}
-
-.footer{
-text-align:center;
-font-size:10px;
-color:#77a987;
-padding:25px;
-}
-
-/* OVERLAY */
-
-.overlay{
-display:none;
-}
-
-/* MOBILE */
-
-@media(max-width:850px){
-
-.sidebar{
-width:275px;
-height:100vh;
-height:100dvh;
-transform:translateX(-105%);
-visibility:hidden;
-transition:transform .3s ease,visibility .3s ease;
-box-shadow:10px 0 35px rgba(0,0,0,.6);
-}
-
-.sidebar.open{
-transform:translateX(0);
-visibility:visible;
-}
-
-.main{
-margin-left:0;
-padding:18px;
-}
-
-.hamburger{
-display:block;
-position:relative;
-z-index:1003;
-flex-shrink:0;
-}
-
-.top{
-gap:12px;
-margin-bottom:22px;
-}
-
-.top h2{font-size:17px}
-
-.overlay.show{
-display:block;
-position:fixed;
-inset:0;
-background:rgba(0,0,0,.75);
-z-index:1001;
-}
-
-.cards{
-grid-template-columns:repeat(2,minmax(0,1fr));
-gap:10px;
-}
-
-.card{padding:15px}
-.hero{padding:25px 20px}
-.hero h1{font-size:23px}
-}
-
-@media(max-width:380px){
-.main{padding:12px}
-.top h2{font-size:15px}
-.status{font-size:9px;padding:8px}
-}
-
-@media(prefers-reduced-motion:reduce){
-*,*:before,*:after{
-animation:none!important;
-transition:none!important;
-}
-}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-<div class="background"></div>
-<div class="bg-overlay"></div>
-<div class="grid"></div>
+<div class="overlay" id="overlay"></div>
 
-<div class="overlay" id="menuOverlay"></div>
+<button class="hamburger" id="hamburger"
+aria-label="Buka menu">☰</button>
 
 <aside class="sidebar" id="sidebar">
 
-<div class="logo">JUSTL SECURITY</div>
-<div class="subtitle">CYBER INTELLIGENCE</div>
+    <div class="brand">
+        <h2>JUSTL SECURITY</h2>
+        <p>CYBER INTELLIGENCE</p>
+    </div>
 
-<div class="label">MAIN MENU</div>
-<button class="menu active" data-page="dashboard">▣ Dashboard</button>
-<button class="menu" data-page="assistant">◈ AI Assistant</button>
+    <nav>
 
-<div class="label">INVESTIGATION</div>
-<button class="menu" data-page="ip">⌁ IP Analyzer</button>
-<button class="menu" data-page="email">✉ Email Analyzer</button>
-<button class="menu" data-page="username">◎ Username Search</button>
-<button class="menu" data-page="domain">⌘ Domain Checker</button>
+        <p class="nav-title">MAIN MENU</p>
+        <button class="nav-item active" data-page="dashboard">
+            ▣ Dashboard
+        </button>
+        <button class="nav-item" data-page="assistant">
+            ◈ AI Assistant
+        </button>
 
-<div class="label">SECURITY CENTER</div>
-<button class="menu" data-page="scam">⚠ Scam Detection</button>
-<button class="menu" data-page="evidence">▤ Evidence Storage</button>
+        <p class="nav-title">INVESTIGATION</p>
+        <button class="nav-item" data-page="ip">
+            ⌁ IP Analyzer
+        </button>
+        <button class="nav-item" data-page="email">
+            ✉ Email Analyzer
+        </button>
+        <button class="nav-item" data-page="username">
+            ◎ Username Search
+        </button>
+        <button class="nav-item" data-page="domain">
+            ⌘ Domain Checker
+        </button>
 
-<div class="label">SYSTEM</div>
-<button class="menu" data-page="about">ⓘ About System</button>
+        <p class="nav-title">SECURITY CENTER</p>
+        <button class="nav-item" data-page="scam">
+            ⚠ Scam Detection
+        </button>
+        <button class="nav-item" data-page="evidence">
+            ▤ Evidence Storage
+        </button>
+
+        <p class="nav-title">SYSTEM</p>
+        <button class="nav-item" data-page="about">
+            ⓘ About System
+        </button>
+
+    </nav>
+
+    <div class="sidebar-footer">
+        JUSTL SECURITY V2.5
+        <br>
+        CYBER INTELLIGENCE
+    </div>
 
 </aside>
 
 <main class="main">
 
-<header class="top">
-<button class="hamburger" id="hamburger" aria-label="Buka menu" aria-expanded="false">☰</button>
-<h2 id="pageTitle">Dashboard</h2>
-<div class="status" id="systemStatus">● CHECKING SYSTEM</div>
-</header>
-
 <!-- DASHBOARD -->
 
-<section class="page active" id="dashboard">
+<section class="page active" id="page-dashboard">
 
-<div class="hero">
-<h1>JUSTL SECURITY</h1>
-<p>
-AI-POWERED CYBER INTELLIGENCE<br>
-Digital Security & Investigation Center.<br>
-Welcome, Administrator.
-</p>
-</div>
+    <div class="topbar">
+        <div>
+            <p class="status-text">● CHECKING SYSTEM</p>
+            <h1>JUSTL SECURITY</h1>
+            <p>AI-POWERED CYBER INTELLIGENCE</p>
+        </div>
+    </div>
 
-<div class="cards">
+    <div class="welcome">
+        Digital Security & Investigation Center.
+        Welcome, Administrator.
+    </div>
 
-<div class="card">
-<small>INVESTIGATIONS</small>
-<h2 id="totalReports">00</h2>
-</div>
+    <div class="stats-grid">
 
-<div class="card">
-<small>SCAM REPORTS</small>
-<h2>00</h2>
-</div>
+        <div class="stat-card">
+            <p>INVESTIGATIONS</p>
+            <h2 id="investigationCount">00</h2>
+        </div>
 
-<div class="card">
-<small>DOMAINS CHECKED</small>
-<h2 id="totalDomains">00</h2>
-</div>
+        <div class="stat-card">
+            <p>SCAM REPORTS</p>
+            <h2 id="scamCount">00</h2>
+        </div>
 
-<div class="card">
-<small>SYSTEM STATUS</small>
-<h2 style="font-size:17px">ACTIVE</h2>
-</div>
+        <div class="stat-card">
+            <p>DOMAINS CHECKED</p>
+            <h2 id="domainCount">00</h2>
+        </div>
 
-</div>
+        <div class="stat-card">
+            <p>SYSTEM STATUS</p>
+            <h2 id="systemStatus">CHECKING</h2>
+        </div>
 
-<div class="panel">
-<h3>◈ SYSTEM OVERVIEW</h3>
-<p class="result" id="systemOverview">
-JUSTL SECURITY V2.5<br>
-Backend: CHECKING...<br>
-VirusTotal: CHECKING...
-</p>
-</div>
+    </div>
 
-<div class="panel">
-<h3>⌘ SECURITY NOTICE</h3>
-<p class="result">
-Gunakan sistem untuk investigasi keamanan yang sah,
-analisis bukti, dan perlindungan komunitas.
-</p>
-</div>
+    <div class="panel">
+        <h3>◈ SYSTEM OVERVIEW</h3>
+        <p>JUSTL SECURITY V2.5</p>
+        <p id="backendStatus">Backend: CHECKING...</p>
+        <p id="virusTotalStatus">VirusTotal: CHECKING...</p>
+    </div>
+
+    <div class="panel">
+        <h3>⌘ SECURITY NOTICE</h3>
+        <p>
+        Gunakan sistem untuk investigasi keamanan yang sah,
+        analisis bukti, dan perlindungan komunitas.
+        </p>
+    </div>
 
 </section>
 
 <!-- AI ASSISTANT -->
 
-<section class="page" id="assistant">
-<div class="panel">
-<h3>◈ AI SECURITY ASSISTANT</h3>
-<p class="result">Masukkan pertanyaan atau bukti yang ingin dianalisis.</p>
-<textarea id="aiInput" rows="5" placeholder="Tuliskan informasi investigasi..."></textarea>
-<button class="action" data-pending="aiResult">ANALYZE</button>
-<p class="result" id="aiResult"></p>
-</div>
+<section class="page" id="page-assistant">
+    <div class="panel">
+        <h2>◈ AI SECURITY ASSISTANT</h2>
+        <p>Masukkan pertanyaan atau bukti yang ingin dianalisis.</p>
+
+        <textarea id="assistantInput"
+        placeholder="Masukkan pertanyaan..."></textarea>
+
+        <button class="action-btn" id="assistantButton">
+            ANALYZE
+        </button>
+
+        <div class="result" id="assistantResult"></div>
+    </div>
 </section>
 
-<!-- IP -->
+<!-- IP ANALYZER -->
 
-<section class="page" id="ip">
-<div class="panel">
-<h3>⌁ IP ADDRESS ANALYZER</h3>
-<input id="ipInput" placeholder="Masukkan alamat IP">
-<button class="action" data-pending="ipResult">ANALYZE IP</button>
-<p class="result" id="ipResult"></p>
-</div>
+<section class="page" id="page-ip">
+    <div class="panel">
+        <h2>⌁ IP ADDRESS ANALYZER</h2>
+
+        <input id="ipInput"
+        type="text"
+        placeholder="Masukkan alamat IP">
+
+        <button class="action-btn" id="ipButton">
+            ANALYZE IP
+        </button>
+
+        <div class="result" id="ipResult"></div>
+    </div>
 </section>
 
-<!-- EMAIL -->
+<!-- EMAIL ANALYZER -->
 
-<section class="page" id="email">
-<div class="panel">
-<h3>✉ EMAIL ANALYZER</h3>
-<input id="emailInput" placeholder="Masukkan alamat email">
-<button class="action" data-pending="emailResult">CHECK EMAIL</button>
-<p class="result" id="emailResult"></p>
-</div>
+<section class="page" id="page-email">
+    <div class="panel">
+        <h2>✉ EMAIL ANALYZER</h2>
+
+        <input id="emailInput"
+        type="email"
+        placeholder="Masukkan alamat email">
+
+        <button class="action-btn" id="emailButton">
+            CHECK EMAIL
+        </button>
+
+        <div class="result" id="emailResult"></div>
+    </div>
 </section>
 
-<!-- USERNAME -->
+<!-- USERNAME SEARCH -->
 
-<section class="page" id="username">
-<div class="panel">
-<h3>◎ USERNAME INVESTIGATION</h3>
-<input id="usernameInput" placeholder="Masukkan username publik">
-<button class="action" data-pending="usernameResult">SEARCH</button>
-<p class="result" id="usernameResult"></p>
-</div>
+<section class="page" id="page-username">
+    <div class="panel">
+        <h2>◎ USERNAME INVESTIGATION</h2>
+
+        <input id="usernameInput"
+        type="text"
+        placeholder="Masukkan username">
+
+        <button class="action-btn" id="usernameButton">
+            SEARCH
+        </button>
+
+        <div class="result" id="usernameResult"></div>
+    </div>
 </section>
 
-<!-- DOMAIN -->
+<!-- DOMAIN CHECKER -->
 
-<section class="page" id="domain">
-<div class="panel">
-<h3>⌘ VIRUSTOTAL DOMAIN SCANNER</h3>
-<p class="result">
-Masukkan URL yang ingin diperiksa melalui VirusTotal Security Intelligence.
-</p>
+<section class="page" id="page-domain">
+    <div class="panel">
+        <h2>⌘ VIRUSTOTAL DOMAIN SCANNER</h2>
 
-<input id="domainInput"
-type="text"
-placeholder="Contoh: https://example.com"
-autocomplete="url">
+        <p>
+        Masukkan URL yang ingin diperiksa melalui
+        VirusTotal Security Intelligence.
+        </p>
 
-<button class="action" id="scanButton">
-🔍 SCAN URL
-</button>
+        <input id="domainInput"
+        type="url"
+        placeholder="https://example.com">
 
-<div class="result" id="domainResult" aria-live="polite"></div>
-</div>
+        <button class="action-btn" id="scanButton">
+            🔍 SCAN URL
+        </button>
+
+        <div class="result" id="domainResult"></div>
+    </div>
 </section>
 
-<!-- SCAM -->
+<!-- SCAM DETECTION -->
 
-<section class="page" id="scam">
-<div class="panel">
-<h3>⚠ SCAM DETECTION</h3>
-<textarea id="scamInput" rows="5" placeholder="Masukkan pesan atau bukti yang dicurigai sebagai scam..."></textarea>
-<button class="action" data-pending="scamResult">SCAN EVIDENCE</button>
-<p class="result" id="scamResult"></p>
-</div>
+<section class="page" id="page-scam">
+    <div class="panel">
+        <h2>⚠ SCAM DETECTION</h2>
+
+        <textarea id="scamInput"
+        placeholder="Masukkan teks atau bukti yang ingin diperiksa..."></textarea>
+
+        <button class="action-btn" id="scamButton">
+            SCAN EVIDENCE
+        </button>
+
+        <div class="result" id="scamResult"></div>
+    </div>
 </section>
 
-<!-- EVIDENCE -->
+<!-- EVIDENCE STORAGE -->
 
-<section class="page" id="evidence">
+<section class="page" id="page-evidence">
+    <div class="panel">
+        <h2>▤ EVIDENCE STORAGE</h2>
 
-<div class="panel">
-<h3>▤ EVIDENCE STORAGE</h3>
+        <input id="evidenceTitle"
+        type="text"
+        placeholder="Judul laporan">
 
-<input id="evidenceTitle" placeholder="Judul laporan">
+        <textarea id="evidenceContent"
+        placeholder="Isi laporan atau bukti..."></textarea>
 
-<textarea id="evidenceBody" rows="5" placeholder="Deskripsi dan bukti laporan..."></textarea>
+        <button class="action-btn" id="saveEvidenceButton">
+            SAVE REPORT
+        </button>
+    </div>
 
-<button class="action" id="saveEvidenceButton">SAVE REPORT</button>
-
-<p class="result" id="evidenceResult"></p>
-</div>
-
-<div class="panel">
-<h3>◈ SAVED REPORTS</h3>
-<div id="reportList" class="result">Belum ada laporan.</div>
-</div>
-
+    <div class="panel">
+        <h3>◈ SAVED REPORTS</h3>
+        <div id="evidenceList">
+            Belum ada laporan.
+        </div>
+    </div>
 </section>
 
 <!-- ABOUT -->
 
-<section class="page" id="about">
-<div class="panel">
-<h3>JUSTL SECURITY V2.5</h3>
-<p class="result">
-SYSTEM NAME: JUSTL SECURITY<br>
-VERSION: 2.5.0<br>
-PLATFORM: WEB DASHBOARD<br>
-THEME: NEON GREEN × BLACK<br>
-BACKEND: RAILWAY NODE.JS<br>
-INTELLIGENCE: VIRUSTOTAL API<br>
-PURPOSE: CYBER SECURITY INVESTIGATION
-<br><br>
-Developed for digital safety and community protection.
-</p>
-</div>
+<section class="page" id="page-about">
+    <div class="panel">
+        <h2>◈ JUSTL SECURITY V2.5</h2>
+
+        <p>SYSTEM NAME: JUSTL SECURITY</p>
+        <p>VERSION: 2.5.0</p>
+        <p>PLATFORM: WEB DASHBOARD</p>
+        <p>THEME: NEON GREEN × BLACK</p>
+        <p>BACKEND: RAILWAY NODE.JS</p>
+        <p>INTELLIGENCE: VIRUSTOTAL API</p>
+        <p>PURPOSE: CYBER SECURITY INVESTIGATION</p>
+
+        <br>
+
+        <p>
+        Developed for digital safety and community protection.
+        </p>
+    </div>
 </section>
 
-<footer class="footer">
-JUSTL SECURITY © 2026<br>
-AI-POWERED CYBER INTELLIGENCE
+<footer>
+    JUSTL SECURITY © 2026
+    <br>
+    AI-POWERED CYBER INTELLIGENCE
 </footer>
 
 </main>
 
-<script>
-
-/* CONFIGURATION */
-
-const API_URL = "https://justl-security-v2-production.up.railway.app";
-
-/* ELEMENTS */
-
-const sidebar = document.getElementById("sidebar");
-const overlay = document.getElementById("menuOverlay");
-const hamburger = document.getElementById("hamburger");
-
-/* MOBILE MENU */
-
-function toggleMenu(){
-
-    const isOpen = !sidebar.classList.contains("open");
-
-    sidebar.classList.toggle("open", isOpen);
-    overlay.classList.toggle("show", isOpen);
-
-    hamburger.setAttribute("aria-expanded", String(isOpen));
-
-    document.body.style.overflow = isOpen ? "hidden" : "";
-
-}
-
-function closeMenu(){
-
-    sidebar.classList.remove("open");
-    overlay.classList.remove("show");
-
-    hamburger.setAttribute("aria-expanded", "false");
-
-    document.body.style.overflow = "";
-
-}
-
-hamburger.addEventListener("click", function(event){
-    event.preventDefault();
-    event.stopPropagation();
-    toggleMenu();
-});
-
-overlay.addEventListener("click", closeMenu);
-
-document.addEventListener("keydown", function(event){
-    if(event.key === "Escape"){
-        closeMenu();
-    }
-});
-
-/* NAVIGATION */
-
-function navigate(id, button){
-
-    const target = document.getElementById(id);
-
-    if(!target) return;
-
-    document.querySelectorAll(".page").forEach(page=>{
-        page.classList.remove("active");
-    });
-
-    document.querySelectorAll(".menu").forEach(menu=>{
-        menu.classList.remove("active");
-    });
-
-    target.classList.add("active");
-
-    if(button){
-        button.classList.add("active");
-        document.getElementById("pageTitle").textContent =
-            button.textContent.trim();
-    }
-
-    closeMenu();
-
-    if(id === "evidence"){
-        renderEvidence();
-    }
-
-    window.scrollTo({
-        top:0,
-        behavior:"smooth"
-    });
-
-}
-
-document.querySelectorAll(".menu").forEach(button=>{
-
-    button.addEventListener("click", function(){
-
-        navigate(this.dataset.page, this);
-
-    });
-
-});
-
-window.addEventListener("resize", function(){
-
-    if(window.innerWidth > 850){
-        closeMenu();
-    }
-
-});
-
-/* PLACEHOLDER FEATURES */
-
-function pending(id){
-
-    const element = document.getElementById(id);
-
-    if(element){
-        element.textContent =
-            "Fitur ini belum terhubung ke layanan pemeriksaan.";
-    }
-
-}
-
-document.querySelectorAll("[data-pending]").forEach(button=>{
-
-    button.addEventListener("click", function(){
-
-        pending(this.dataset.pending);
-
-    });
-
-});
-
-/* BACKEND STATUS */
-
-async function checkBackend(){
-
-    const status = document.getElementById("systemStatus");
-    const overview = document.getElementById("systemOverview");
-
-    try{
-
-        const response = await fetch(API_URL + "/health");
-
-        if(!response.ok){
-            throw new Error("HTTP " + response.status);
-        }
-
-        const data = await response.json();
-
-        if(!data.success){
-            throw new Error("Backend unavailable");
-        }
-
-        status.textContent = "● BACKEND ONLINE";
-
-        const integration =
-            data.integrations?.virustotal || "unknown";
-
-        overview.textContent =
-            "JUSTL SECURITY V2.5\n" +
-            "Backend: ONLINE\n" +
-            "VirusTotal: " + String(integration).toUpperCase() + "\n" +
-            "System: OPERATIONAL";
-
-    }catch(error){
-
-        status.textContent = "● BACKEND OFFLINE";
-
-        overview.textContent =
-            "Backend: OFFLINE\n" +
-            "Error: " + error.message;
-
-    }
-
-}
-
-/* EVIDENCE STORAGE */
-
-function getEvidence(){
-
-    try{
-
-        const data = JSON.parse(
-            localStorage.getItem("justlEvidence") || "[]"
-        );
-
-        return Array.isArray(data) ? data : [];
-
-    }catch(error){
-
-        return [];
-
-    }
-
-}
-
-function updateStats(){
-
-    const reports = getEvidence();
-
-    const domains = Number(
-        localStorage.getItem("justlDomains") || 0
-    );
-
-    document.getElementById("totalReports").textContent =
-        String(reports.length).padStart(2, "0");
-
-    document.getElementById("totalDomains").textContent =
-        String(domains).padStart(2, "0");
-
-}
-
-function saveEvidence(){
-
-    const title =
-        document.getElementById("evidenceTitle").value.trim();
-
-    const body =
-        document.getElementById("evidenceBody").value.trim();
-
-    if(!title || !body){
-
-        alert("Lengkapi judul dan deskripsi laporan.");
-        return;
-
-    }
-
-    const data = getEvidence();
-
-    data.push({
-        title:title,
-        body:body,
-        date:new Date().toLocaleString("id-ID")
-    });
-
-    localStorage.setItem(
-        "justlEvidence",
-        JSON.stringify(data)
-    );
-
-    document.getElementById("evidenceTitle").value = "";
-    document.getElementById("evidenceBody").value = "";
-
-    document.getElementById("evidenceResult").textContent =
-        "Laporan berhasil disimpan di browser perangkat ini.";
-
-    renderEvidence();
-    updateStats();
-
-}
-
-function renderEvidence(){
-
-    const container = document.getElementById("reportList");
-    const data = getEvidence();
-
-    container.innerHTML = "";
-
-    if(data.length === 0){
-
-        container.textContent = "Belum ada laporan.";
-        return;
-
-    }
-
-    data.forEach((item, index)=>{
-
-        const report = document.createElement("div");
-        report.className = "report";
-
-        const title = document.createElement("strong");
-        title.textContent = item.title || "Tanpa judul";
-
-        const description = document.createElement("p");
-        description.className = "result";
-        description.textContent = item.body || "";
-
-        const date = document.createElement("small");
-        date.textContent = item.date || "";
-        date.style.display = "block";
-        date.style.marginTop = "10px";
-
-        const del = document.createElement("button");
-        del.className = "delete";
-        del.textContent = "DELETE";
-
-        del.addEventListener("click", function(){
-            deleteEvidence(index);
-        });
-
-        report.append(
-            title,
-            description,
-            date,
-            del
-        );
-
-        container.appendChild(report);
-
-    });
-
-}
-
-function deleteEvidence(index){
-
-    if(!confirm("Hapus laporan ini?")) return;
-
-    const data = getEvidence();
-
-    data.splice(index, 1);
-
-    localStorage.setItem(
-        "justlEvidence",
-        JSON.stringify(data)
-    );
-
-    renderEvidence();
-    updateStats();
-
-}
-
-/* VIRUSTOTAL SCANNER */
-
-async function scanDomain(){
-
-    const input = document.getElementById("domainInput");
-    const result = document.getElementById("domainResult");
-    const button = document.getElementById("scanButton");
-
-    let value = input.value.trim();
-
-    if(!value){
-
-        result.textContent =
-            "Masukkan domain atau URL terlebih dahulu.";
-
-        return;
-
-    }
-
-    if(!/^https?:\/\//i.test(value)){
-        value = "https://" + value;
-    }
-
-    let parsed;
-
-    try{
-
-        parsed = new URL(value);
-
-        if(!["http:", "https:"].includes(parsed.protocol)){
-            throw new Error("Hanya URL HTTP dan HTTPS yang diterima.");
-        }
-
-        if(parsed.username || parsed.password){
-            throw new Error("URL dengan username atau password tidak diterima.");
-        }
-
-    }catch(error){
-
-        result.textContent = "URL tidak valid: " + error.message;
-        return;
-
-    }
-
-    button.disabled = true;
-    button.textContent = "SCANNING...";
-
-    result.textContent =
-        "Menghubungkan ke JUSTL SECURITY...";
-
-    try{
-
-        const submitResponse = await fetch(
-            API_URL + "/api/virustotal/url",
-            {
-                method:"POST",
-                headers:{
-                    "Content-Type":"application/json"
-                },
-                body:JSON.stringify({
-                    url:parsed.href
-                })
-            }
-        );
-
-        const submitted = await submitResponse.json();
-
-        if(!submitResponse.ok || !submitted.success){
-            throw new Error(
-                submitted.error || "Gagal mengirim URL."
-            );
-        }
-
-        const analysisId = submitted.analysis_id;
-
-        if(!analysisId){
-            throw new Error("ID analisis tidak ditemukan.");
-        }
-
-        result.textContent =
-            "URL berhasil dikirim. Menunggu analisis VirusTotal...";
-
-        let analysis = null;
-        let completed
+<script src="script.js"></script>
+</body>
+</html>
