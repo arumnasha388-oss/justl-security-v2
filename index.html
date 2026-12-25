@@ -17,7 +17,7 @@ box-sizing:border-box;
 :root{
 --green:#00ff70;
 --dark:#020805;
---panel:rgba(3,17,9,.91);
+--panel:rgba(3,17,9,.88);
 --border:#17532d;
 --text:#e5ffe9;
 --muted:#8eae98;
@@ -33,38 +33,39 @@ color:var(--text);
 font-family:Arial,sans-serif;
 min-height:100vh;
 overflow-x:hidden;
-isolation:isolate;
 }
 
-/* ANONYMOUS GIF BACKGROUND */
+/* ANONYMOUS ANIMATED BACKGROUND */
 
 .background{
 position:fixed;
 inset:0;
-z-index:-1;
+z-index:0;
+pointer-events:none;
 
-background:
-linear-gradient(
-90deg,
-rgba(0,5,2,.62),
-rgba(0,10,4,.42)
-),
+background-image:
 url("https://raw.githubusercontent.com/arumnasha388-oss/justl-security-v2/main/anonymous-bg.gif");
 
 background-size:cover;
 background-position:center;
 background-repeat:no-repeat;
-
-animation:backgroundGlow 6s ease-in-out infinite alternate;
 }
 
-@keyframes backgroundGlow{
-from{
-filter:brightness(.75);
-}
-to{
-filter:brightness(1);
-}
+/* DARK OVERLAY */
+
+.bg-overlay{
+position:fixed;
+inset:0;
+z-index:1;
+pointer-events:none;
+
+background:
+linear-gradient(
+90deg,
+rgba(0,5,2,.68),
+rgba(0,8,3,.40),
+rgba(0,5,2,.68)
+);
 }
 
 /* DIGITAL GRID */
@@ -72,7 +73,7 @@ filter:brightness(1);
 .grid{
 position:fixed;
 inset:0;
-z-index:0;
+z-index:2;
 pointer-events:none;
 
 background-image:
@@ -82,7 +83,7 @@ linear-gradient(90deg,rgba(0,255,100,.045) 1px,transparent 1px);
 background-size:35px 35px;
 }
 
-/* SCANLINE */
+/* SCAN EFFECT */
 
 .grid:after{
 content:"";
@@ -90,8 +91,9 @@ position:absolute;
 left:0;
 right:0;
 height:2px;
-background:rgba(0,255,100,.12);
+background:rgba(0,255,100,.20);
 box-shadow:0 0 15px var(--green);
+
 animation:scan 8s linear infinite;
 }
 
@@ -107,15 +109,16 @@ position:fixed;
 left:0;
 top:0;
 bottom:0;
+
 width:250px;
 padding:25px 15px;
 
-background:rgba(2,12,7,.96);
+background:rgba(2,12,7,.94);
 backdrop-filter:blur(15px);
 
 border-right:1px solid var(--border);
 
-z-index:100;
+z-index:1001;
 overflow-y:auto;
 }
 
@@ -165,14 +168,14 @@ transition:.25s;
 background:rgba(0,255,100,.10);
 border-color:#176b36;
 color:var(--green);
-box-shadow:0 0 15px rgba(0,255,100,.08);
+box-shadow:0 0 15px rgba(0,255,100,.10);
 }
 
-/* MAIN */
+/* MAIN CONTENT */
 
 .main{
 position:relative;
-z-index:1;
+z-index:3;
 
 margin-left:250px;
 padding:30px;
@@ -200,8 +203,7 @@ border:1px solid var(--border);
 padding:10px 13px;
 border-radius:20px;
 white-space:nowrap;
-
-box-shadow:0 0 12px rgba(0,255,100,.08);
+box-shadow:0 0 12px rgba(0,255,100,.10);
 }
 
 .hamburger{
@@ -222,16 +224,15 @@ position:relative;
 overflow:hidden;
 
 padding:35px;
-
 border:1px solid var(--border);
 border-radius:12px;
 
-background:rgba(2,20,9,.83);
+background:rgba(2,20,9,.78);
 backdrop-filter:blur(8px);
 
 margin-bottom:22px;
 
-box-shadow:0 0 25px rgba(0,255,100,.06);
+box-shadow:0 0 25px rgba(0,255,100,.08);
 }
 
 .hero:after{
@@ -254,7 +255,6 @@ font-size:30px;
 color:var(--green);
 letter-spacing:2px;
 margin-bottom:12px;
-
 text-shadow:0 0 15px rgba(0,255,100,.4);
 }
 
@@ -273,16 +273,15 @@ gap:15px;
 margin-bottom:22px;
 }
 
-.card,
-.panel{
-background:rgba(3,18,9,.90);
+.card,.panel{
+background:rgba(3,18,9,.88);
 backdrop-filter:blur(10px);
 
 border:1px solid var(--border);
 border-radius:10px;
 padding:20px;
 
-box-shadow:0 0 20px rgba(0,255,100,.035);
+box-shadow:0 0 20px rgba(0,255,100,.04);
 }
 
 .card{
@@ -292,7 +291,7 @@ transition:.25s;
 .card:hover{
 transform:translateY(-4px);
 border-color:var(--green);
-box-shadow:0 0 20px rgba(0,255,100,.12);
+box-shadow:0 0 20px rgba(0,255,100,.13);
 }
 
 .card small{
@@ -316,11 +315,11 @@ color:var(--green);
 margin-bottom:18px;
 }
 
-/* PAGE */
+/* PAGES */
 
 .page{
 display:none;
-animation:pageIn .35s ease;
+animation:pageIn .3s ease;
 }
 
 .page.active{
@@ -340,8 +339,7 @@ transform:translateY(0);
 
 /* INPUT */
 
-input,
-textarea{
+input,textarea{
 display:block;
 width:100%;
 
@@ -359,8 +357,7 @@ font-size:13px;
 outline:none;
 }
 
-input:focus,
-textarea:focus{
+input:focus,textarea:focus{
 border-color:var(--green);
 box-shadow:0 0 12px rgba(0,255,100,.15);
 }
@@ -374,7 +371,6 @@ resize:vertical;
 .action{
 background:#00d95e;
 border:0;
-
 padding:13px 20px;
 border-radius:7px;
 
@@ -382,7 +378,6 @@ color:#001b09;
 font-weight:bold;
 cursor:pointer;
 margin-top:8px;
-
 transition:.2s;
 }
 
@@ -392,7 +387,7 @@ box-shadow:0 0 18px rgba(0,255,100,.3);
 transform:translateY(-2px);
 }
 
-/* RESULT */
+/* RESULTS */
 
 .result{
 font-size:12px;
@@ -402,12 +397,11 @@ margin-top:15px;
 overflow-wrap:anywhere;
 }
 
-/* REPORT */
+/* REPORTS */
 
 .report{
 padding:13px;
 margin-top:10px;
-
 background:#091b0e;
 border:1px solid #174d29;
 border-radius:7px;
@@ -436,13 +430,13 @@ color:#77a987;
 padding:25px;
 }
 
-/* OVERLAY */
+/* MOBILE OVERLAY */
 
 .overlay{
 display:none;
 }
 
-/* MOBILE */
+/* RESPONSIVE */
 
 @media(max-width:850px){
 
@@ -484,7 +478,6 @@ font-size:17px;
 display:block;
 position:fixed;
 inset:0;
-
 background:rgba(0,0,0,.75);
 z-index:1000;
 }
@@ -514,41 +507,30 @@ background-position:center center;
 
 @media(max-width:380px){
 
-.main{
-padding:12px;
-}
-
-.top h2{
-font-size:15px;
-}
-
-.status{
-font-size:9px;
-padding:8px;
-}
+.main{padding:12px}
+.top h2{font-size:15px}
+.status{font-size:9px;padding:8px}
 
 }
-
-/* REDUCED MOTION */
 
 @media(prefers-reduced-motion:reduce){
+
 *{
 animation:none!important;
 transition:none!important;
 }
-}
 
+}
 </style>
 </head>
 
 <body>
 
 <div class="background"></div>
+<div class="bg-overlay"></div>
 <div class="grid"></div>
 
 <div class="overlay" onclick="toggleMenu()"></div>
-
-<!-- SIDEBAR -->
 
 <aside class="sidebar">
 
@@ -557,65 +539,36 @@ transition:none!important;
 
 <div class="label">MAIN MENU</div>
 
-<button class="menu active" onclick="navigate('dashboard',this)">
-▣ Dashboard
-</button>
-
-<button class="menu" onclick="navigate('assistant',this)">
-◈ AI Assistant
-</button>
+<button class="menu active" onclick="navigate('dashboard',this)">▣ Dashboard</button>
+<button class="menu" onclick="navigate('assistant',this)">◈ AI Assistant</button>
 
 <div class="label">INVESTIGATION</div>
 
-<button class="menu" onclick="navigate('ip',this)">
-⌁ IP Analyzer
-</button>
-
-<button class="menu" onclick="navigate('email',this)">
-✉ Email Analyzer
-</button>
-
-<button class="menu" onclick="navigate('username',this)">
-◎ Username Search
-</button>
-
-<button class="menu" onclick="navigate('domain',this)">
-⌘ Domain Checker
-</button>
+<button class="menu" onclick="navigate('ip',this)">⌁ IP Analyzer</button>
+<button class="menu" onclick="navigate('email',this)">✉ Email Analyzer</button>
+<button class="menu" onclick="navigate('username',this)">◎ Username Search</button>
+<button class="menu" onclick="navigate('domain',this)">⌘ Domain Checker</button>
 
 <div class="label">SECURITY CENTER</div>
 
-<button class="menu" onclick="navigate('scam',this)">
-⚠ Scam Detection
-</button>
-
-<button class="menu" onclick="navigate('evidence',this)">
-▤ Evidence Storage
-</button>
+<button class="menu" onclick="navigate('scam',this)">⚠ Scam Detection</button>
+<button class="menu" onclick="navigate('evidence',this)">▤ Evidence Storage</button>
 
 <div class="label">SYSTEM</div>
 
-<button class="menu" onclick="navigate('about',this)">
-ⓘ About System
-</button>
+<button class="menu" onclick="navigate('about',this)">ⓘ About System</button>
 
 </aside>
-
-<!-- MAIN -->
 
 <main class="main">
 
 <header class="top">
 
-<button class="hamburger" onclick="toggleMenu()">
-☰
-</button>
+<button class="hamburger" onclick="toggleMenu()">☰</button>
 
 <h2 id="pageTitle">Dashboard</h2>
 
-<div class="status">
-● INTERFACE ONLINE
-</div>
+<div class="status">● INTERFACE ONLINE</div>
 
 </header>
 
@@ -664,7 +617,7 @@ Welcome, Administrator.
 <h3>◈ SYSTEM OVERVIEW</h3>
 
 <p class="result">
-JUSTL SECURITY V2.2 berhasil dimuat.<br>
+JUSTL SECURITY V2.3 berhasil dimuat.<br>
 Interface status: ONLINE.<br>
 Backend status: NOT CONNECTED.<br>
 AI status: WAITING FOR CONFIGURATION.
@@ -693,16 +646,11 @@ analisis bukti, dan perlindungan komunitas.
 
 <h3>◈ AI SECURITY ASSISTANT</h3>
 
-<p class="result">
-Masukkan pertanyaan atau bukti yang ingin dianalisis.
-</p>
+<p class="result">Masukkan pertanyaan atau bukti yang ingin dianalisis.</p>
 
-<textarea id="aiInput" rows="5"
-placeholder="Tuliskan informasi investigasi..."></textarea>
+<textarea id="aiInput" rows="5" placeholder="Tuliskan informasi investigasi..."></textarea>
 
-<button class="action" onclick="pending('aiResult')">
-ANALYZE
-</button>
+<button class="action" onclick="pending('aiResult')">ANALYZE</button>
 
 <p class="result" id="aiResult"></p>
 
@@ -720,9 +668,7 @@ ANALYZE
 
 <input id="ipInput" placeholder="Masukkan alamat IP">
 
-<button class="action" onclick="pending('ipResult')">
-ANALYZE IP
-</button>
+<button class="action" onclick="pending('ipResult')">ANALYZE IP</button>
 
 <p class="result" id="ipResult"></p>
 
@@ -740,9 +686,7 @@ ANALYZE IP
 
 <input id="emailInput" placeholder="Masukkan alamat email">
 
-<button class="action" onclick="pending('emailResult')">
-CHECK EMAIL
-</button>
+<button class="action" onclick="pending('emailResult')">CHECK EMAIL</button>
 
 <p class="result" id="emailResult"></p>
 
@@ -750,7 +694,7 @@ CHECK EMAIL
 
 </section>
 
-<!-- USERNAME SEARCH -->
+<!-- USERNAME -->
 
 <section class="page" id="username">
 
@@ -758,12 +702,9 @@ CHECK EMAIL
 
 <h3>◎ USERNAME INVESTIGATION</h3>
 
-<input id="usernameInput"
-placeholder="Masukkan username publik">
+<input id="usernameInput" placeholder="Masukkan username publik">
 
-<button class="action" onclick="pending('usernameResult')">
-SEARCH
-</button>
+<button class="action" onclick="pending('usernameResult')">SEARCH</button>
 
 <p class="result" id="usernameResult"></p>
 
@@ -771,7 +712,7 @@ SEARCH
 
 </section>
 
-<!-- DOMAIN CHECKER -->
+<!-- DOMAIN -->
 
 <section class="page" id="domain">
 
@@ -781,9 +722,7 @@ SEARCH
 
 <input id="domainInput" placeholder="Masukkan nama domain">
 
-<button class="action" onclick="pending('domainResult')">
-CHECK DOMAIN
-</button>
+<button class="action" onclick="pending('domainResult')">CHECK DOMAIN</button>
 
 <p class="result" id="domainResult"></p>
 
@@ -799,12 +738,9 @@ CHECK DOMAIN
 
 <h3>⚠ SCAM DETECTION</h3>
 
-<textarea id="scamInput" rows="5"
-placeholder="Masukkan pesan atau bukti yang dicurigai sebagai scam..."></textarea>
+<textarea id="scamInput" rows="5" placeholder="Masukkan pesan atau bukti yang dicurigai sebagai scam..."></textarea>
 
-<button class="action" onclick="pending('scamResult')">
-SCAN EVIDENCE
-</button>
+<button class="action" onclick="pending('scamResult')">SCAN EVIDENCE</button>
 
 <p class="result" id="scamResult"></p>
 
@@ -822,12 +758,9 @@ SCAN EVIDENCE
 
 <input id="evidenceTitle" placeholder="Judul laporan">
 
-<textarea id="evidenceBody" rows="5"
-placeholder="Deskripsi dan bukti laporan..."></textarea>
+<textarea id="evidenceBody" rows="5" placeholder="Deskripsi dan bukti laporan..."></textarea>
 
-<button class="action" onclick="saveEvidence()">
-SAVE REPORT
-</button>
+<button class="action" onclick="saveEvidence()">SAVE REPORT</button>
 
 <p class="result" id="evidenceResult"></p>
 
@@ -837,9 +770,7 @@ SAVE REPORT
 
 <h3>◈ SAVED REPORTS</h3>
 
-<div id="reportList" class="result">
-Belum ada laporan.
-</div>
+<div id="reportList" class="result">Belum ada laporan.</div>
 
 </div>
 
@@ -851,18 +782,15 @@ Belum ada laporan.
 
 <div class="panel">
 
-<h3>JUSTL SECURITY V2.2</h3>
+<h3>JUSTL SECURITY V2.3</h3>
 
 <p class="result">
-
 SYSTEM NAME: JUSTL SECURITY<br>
-VERSION: 2.2.0<br>
+VERSION: 2.3.0<br>
 PLATFORM: WEB DASHBOARD<br>
 THEME: NEON GREEN × BLACK<br>
-PURPOSE: CYBER SECURITY INVESTIGATION<br>
-<br>
+PURPOSE: CYBER SECURITY INVESTIGATION<br><br>
 Developed for digital safety and community protection.
-
 </p>
 
 </div>
@@ -870,10 +798,8 @@ Developed for digital safety and community protection.
 </section>
 
 <footer class="footer">
-
 JUSTL SECURITY © 2026<br>
 AI-POWERED CYBER INTELLIGENCE
-
 </footer>
 
 </main>
@@ -884,21 +810,17 @@ AI-POWERED CYBER INTELLIGENCE
 
 function toggleMenu(){
 
-document.querySelector('.sidebar')
-.classList.toggle('open');
+document.querySelector('.sidebar').classList.toggle('open');
 
-document.querySelector('.overlay')
-.classList.toggle('show');
+document.querySelector('.overlay').classList.toggle('show');
 
 }
 
 function closeMenu(){
 
-document.querySelector('.sidebar')
-.classList.remove('open');
+document.querySelector('.sidebar').classList.remove('open');
 
-document.querySelector('.overlay')
-.classList.remove('show');
+document.querySelector('.overlay').classList.remove('show');
 
 }
 
@@ -906,23 +828,20 @@ document.querySelector('.overlay')
 
 function navigate(id,button){
 
-document.querySelectorAll('.page')
-.forEach(section=>{
+document.querySelectorAll('.page').forEach(section=>{
 section.classList.remove('active');
 });
 
-document.querySelectorAll('.menu')
-.forEach(menu=>{
+document.querySelectorAll('.menu').forEach(menu=>{
 menu.classList.remove('active');
 });
 
-document.getElementById(id)
-.classList.add('active');
+document.getElementById(id).classList.add('active');
 
 button.classList.add('active');
 
-document.getElementById('pageTitle')
-.textContent=button.textContent.trim();
+document.getElementById('pageTitle').textContent=
+button.textContent.trim();
 
 closeMenu();
 
@@ -930,10 +849,7 @@ if(id==='evidence'){
 renderEvidence();
 }
 
-window.scrollTo({
-top:0,
-behavior:'smooth'
-});
+window.scrollTo({top:0,behavior:'smooth'});
 
 }
 
@@ -942,7 +858,7 @@ behavior:'smooth'
 function pending(id){
 
 document.getElementById(id).textContent=
-'Backend belum terhubung. Fitur ini akan diaktifkan pada tahap integrasi berikutnya.';
+'Backend belum terhubung. Fitur ini belum melakukan pemeriksaan sungguhan. Integrasi API diperlukan.';
 
 }
 
@@ -951,30 +867,18 @@ document.getElementById(id).textContent=
 function getEvidence(){
 
 try{
-
-return JSON.parse(
-localStorage.getItem('justlEvidence')||'[]'
-);
-
+return JSON.parse(localStorage.getItem('justlEvidence')||'[]');
 }catch(e){
-
 return [];
-
 }
 
 }
-
-/* SAVE REPORT */
 
 function saveEvidence(){
 
-const title=document
-.getElementById('evidenceTitle')
-.value.trim();
+const title=document.getElementById('evidenceTitle').value.trim();
 
-const body=document
-.getElementById('evidenceBody')
-.value.trim();
+const body=document.getElementById('evidenceBody').value.trim();
 
 if(!title||!body){
 
@@ -994,10 +898,7 @@ date:new Date().toLocaleString('id-ID')
 
 });
 
-localStorage.setItem(
-'justlEvidence',
-JSON.stringify(data)
-);
+localStorage.setItem('justlEvidence',JSON.stringify(data));
 
 document.getElementById('evidenceTitle').value='';
 document.getElementById('evidenceBody').value='';
@@ -1009,8 +910,6 @@ renderEvidence();
 updateStats();
 
 }
-
-/* RENDER REPORT */
 
 function renderEvidence(){
 
@@ -1031,7 +930,6 @@ list.innerHTML='';
 data.forEach((item,index)=>{
 
 const div=document.createElement('div');
-
 div.className='report';
 
 const title=document.createElement('strong');
@@ -1056,10 +954,7 @@ const updated=getEvidence();
 
 updated.splice(index,1);
 
-localStorage.setItem(
-'justlEvidence',
-JSON.stringify(updated)
-);
+localStorage.setItem('justlEvidence',JSON.stringify(updated));
 
 renderEvidence();
 updateStats();
@@ -1080,9 +975,8 @@ list.appendChild(div);
 
 function updateStats(){
 
-document.getElementById('totalReports')
-.textContent=String(getEvidence().length)
-.padStart(2,'0');
+document.getElementById('totalReports').textContent=
+String(getEvidence().length).padStart(2,'0');
 
 }
 
