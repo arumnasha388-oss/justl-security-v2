@@ -2,6 +2,10 @@ const API_URL = "https://justl-security-v2-production.up.railway.app";
 
 const $ = id => document.getElementById(id);
 
+// ==============================
+// RESULT DISPLAY
+// ==============================
+
 function showResult(id, message) {
 const box = $(id);
 if (!box) return;
@@ -152,35 +156,24 @@ if ($("scamCount")) {
 }
 
 // ==============================
-// AI ASSISTANT - CLOUDFLARE AI
+// AI ASSISTANT
 // ==============================
 
 if ($("assistantButton")) {
-$("assistantButton").addEventListener(
-"click",
-sendAIMessage
-);
+$("assistantButton").addEventListener("click", sendAIMessage);
 }
 
 async function sendAIMessage() {
 const input = $("assistantInput")?.value.trim();
-const button = $("assistantButton");
 
 if (!input) {
-    showResult(
-        "assistantResult",
-        "Masukkan pertanyaan terlebih dahulu."
-    );
+    showResult("assistantResult", "Masukkan pertanyaan terlebih dahulu.");
     return;
 }
 
-const normalText = button.textContent;
+const normalText = $("assistantButton").textContent;
 
-setLoading(
-    "assistantButton",
-    true,
-    normalText
-);
+setLoading("assistantButton", true, normalText);
 
 showResult(
     "assistantResult",
@@ -188,27 +181,20 @@ showResult(
 );
 
 try {
-    const response = await fetch(
-        API_URL + "/api/ai/chat",
-        {
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({
-                message: input
-            })
-        }
-    );
+    const response = await fetch(API_URL + "/api/ai/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            message: input
+        })
+    });
 
     const data = await response.json();
 
     if (!response.ok || !data.success) {
-        throw new Error(
-            data.error || "AI gagal memberikan jawaban."
-        );
+        throw new Error(data.error || "AI gagal memberikan jawaban.");
     }
 
     showResult(
@@ -226,44 +212,140 @@ try {
     );
 
 } finally {
-    setLoading(
-        "assistantButton",
-        false,
-        normalText
-    );
+    setLoading("assistantButton", false, normalText);
 }
 
 }
 
 // ==============================
-// IP ANALYZER
+// IP ANALYZER V3.0
 // ==============================
 
 if ($("ipButton")) {
-$("ipButton").addEventListener("click", () => {
+$("ipButton").addEventListener("click", analyzeIP);
+}
+
+async function analyzeIP() {
 const ip = $("ipInput")?.value.trim();
 
-    if (!ip) {
-        showResult("ipResult", "Masukkan alamat IP terlebih dahulu.");
-        return;
+if (!ip) {
+    showResult("ipResult", "Masukkan alamat IP terlebih dahulu.");
+    return;
+}
+
+const normalText = $("ipButton").textContent;
+
+setLoading("ipButton", true, normalText);
+
+showResult(
+    "ipResult",
+    "JUSTL IP INTELLIGENCE\n\nSedang menganalisis alamat IP...\nMohon tunggu."
+);
+
+try {
+    const response = await fetch(API_URL + "/api/ip/analyze", {
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+            ip: ip
+        })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+        throw new Error(
+            data.error || "Analisis IP gagal."
+        );
     }
 
-    const validIP =
-        /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/;
+    const result = data.result || {};
+    const location = result.location || {};
+    const network = result.network || {};
+    const security = result.security || {};
+    const assessment = result.assessment || {};
 
-    if (!validIP.test(ip)) {
-        showResult("ipResult", "Format IPv4 tidak valid.");
-        return;
+    function display(value) {
+        if (value === null || value === undefined || value === "") {
+            return "Tidak tersedia";
+        }
+
+        if (typeof value === "boolean") {
+            return value ? "TERDETEKSI" : "TIDAK TERDETEKSI";
+        }
+
+        return String(value);
     }
 
-    showResult(
-        "ipResult",
-        "Alamat IP valid secara format. Data lokasi dan reputasi belum terhubung ke layanan pemeriksaan."
-    );
+    const indicators = Array.isArray(security.indicators) &&
+        security.indicators.length
+            ? security.indicators.join(", ")
+            : "Tidak ada indikator khusus yang dilaporkan";
+
+    const report = `
+
+[ JUSTL SECURITY - IP ANALYSIS ]
+
+TARGET INFORMATION
+
+IP Address : ${display(result.ip)}
+IP Version : ${display(result.version)}
+
+LOCATION INFORMATION
+
+Country    : ${display(location.country)}
+Country Code: ${display(location.country_code)}
+Region     : ${display(location.region)}
+City       : ${display(location.city)}
+Continent  : ${display(location.continent)}
+
+NETWORK INFORMATION
+
+ISP        : ${display(network.isp)}
+Organization: ${display(network.organization)}
+ASN        : ${display(network.asn)}
+
+SECURITY INDICATORS
+
+VPN        : ${display(security.vpn)}
+Proxy      : ${display(security.proxy)}
+Tor        : ${display(security.tor)}
+Hosting    : ${display(security.hosting)}
+
+Other Indicators:
+${indicators}
+
+RISK ASSESSMENT
+
+Risk Level : ${display(assessment.risk_level)}
+
+Note:
+${display(assessment.note)}
+
+Data Source: ${display(data.source)}
+Timestamp : ${display(data.timestamp)}
+
+[ END OF REPORT ]
+`.trim();
+
+    showResult("ipResult", report);
 
     investigationCount++;
     updateCounters();
-});
+
+} catch (error) {
+    showResult(
+        "ipResult",
+        "IP ANALYZER ERROR\n\n" + error.message
+    );
+
+} finally {
+    setLoading("ipButton", false, normalText);
+}
 
 }
 
@@ -360,10 +442,7 @@ try {
 
 setLoading("scanButton", true, "🔍 SCAN URL");
 
-showResult(
-    "domainResult",
-    "Mengirim URL ke VirusTotal..."
-);
+showResult("domainResult", "Mengirim URL ke VirusTotal...");
 
 try {
     const response = await fetch(
@@ -390,9 +469,7 @@ try {
     const analysisId = data.analysis_id;
 
     if (!analysisId) {
-        throw new Error(
-            "ID analisis tidak ditemukan dari backend."
-        );
+        throw new Error("ID analisis tidak ditemukan dari backend.");
     }
 
     showResult(
@@ -423,8 +500,7 @@ try {
             );
         }
 
-        const attributes =
-            resultData.analysis?.attributes;
+        const attributes = resultData.analysis?.attributes;
 
         if (attributes?.status === "completed") {
             const stats = attributes.stats || {};
@@ -440,10 +516,8 @@ try {
             );
 
             completed = true;
-
             domainCount++;
             investigationCount++;
-
             updateCounters();
 
             break;
@@ -459,17 +533,10 @@ try {
     }
 
 } catch (error) {
-    showResult(
-        "domainResult",
-        "ERROR: " + error.message
-    );
+    showResult("domainResult", "ERROR: " + error.message);
 
 } finally {
-    setLoading(
-        "scanButton",
-        false,
-        "🔍 SCAN URL"
-    );
+    setLoading("scanButton", false, "🔍 SCAN URL");
 }
 
 }
