@@ -5,7 +5,6 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 const FRONTEND_ORIGIN = "https://arumnasha388-oss.github.io";
-
 const VIRUSTOTAL_API_KEY = process.env.VIRUSTOTAL_API_KEY;
 
 app.set("trust proxy", 1);
@@ -42,12 +41,49 @@ function rateLimit(req, res, next) {
     next();
 }
 
+// VIRUSTOTAL REQUEST HELPER
+async function virusTotalRequest(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            "x-apikey": VIRUSTOTAL_API_KEY,
+            ...(options.headers || {})
+        },
+        signal: AbortSignal.timeout(20000)
+    });
+
+    let data;
+
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error("Invalid response from VirusTotal.");
+    }
+
+    if (!response.ok) {
+        console.error(
+            "VirusTotal HTTP error:",
+            response.status,
+            data?.error?.message || "Unknown error"
+        );
+
+        const error = new Error(
+            data?.error?.message || "VirusTotal request failed."
+        );
+
+        error.status = response.status;
+        throw error;
+    }
+
+    return data;
+}
+
 // HEALTH CHECK
 app.get("/health", (req, res) => {
     res.json({
         success: true,
         system: "JUSTL SECURITY",
-        version: "2.3",
+        version: "2.4",
         backend: "online",
         integrations: {
             virustotal: VIRUSTOTAL_API_KEY
@@ -72,7 +108,7 @@ app.post(
             }
 
             if (
-                typeof req.body.url !== "string" ||
+                typeof req.body?.url !== "string" ||
                 req.body.url.length > 2048
             ) {
                 return res.status(400).json({
@@ -106,43 +142,57 @@ app.post(
             const body = new URLSearchParams();
             body.set("url", parsed.href);
 
-            const response = await fetch(
+            const data = await virusTotalRequest(
                 "https://www.virustotal.com/api/v3/urls",
                 {
                     method: "POST",
                     headers: {
-                        "x-apikey": VIRUSTOTAL_API_KEY,
                         "Content-Type":
                             "application/x-www-form-urlencoded"
                     },
-                    body,
-                    signal: AbortSignal.timeout(15000)
+                    body
                 }
             );
 
-            const data = await response.json();
+            // Validate VirusTotal response
+            const analysisId = data?.data?.id;
 
-            if (!response.ok) {
+            if (
+                typeof analysisId !== "string" ||
+                !analysisId
+            ) {
+                console.error(
+                    "VirusTotal returned an unexpected submission response."
+                );
+
                 return res.status(502).json({
                     success: false,
-                    error: "VirusTotal request failed.",
-                    status: response.status
+                    error: "VirusTotal did not return an analysis ID."
                 });
             }
 
-            res.json({
+            // Submission response may not contain attributes.
+            const analysisStatus =
+                data?.data?.attributes?.status || "queued";
+
+            return res.json({
                 success: true,
                 message: "URL submitted successfully.",
-                analysis_id: data.data.id,
-                status: data.data.attributes.status
+                analysis_id: analysisId,
+                status: analysisStatus
             });
 
         } catch (error) {
-            console.error("VirusTotal error:", error.message);
+            console.error(
+                "VirusTotal submission error:",
+                error.message
+            );
 
-            res.status(500).json({
+            return res.status(
+                error.status === 429 ? 429 : 502
+            ).json({
                 success: false,
-                error: "Internal server error."
+                error: error.message
             });
         }
     }
@@ -170,37 +220,34 @@ app.get(
                 });
             }
 
-            const response = await fetch(
-                `https://www.virustotal.com/api/v3/analyses/${encodeURIComponent(id)}`,
-                {
-                    headers: {
-                        "x-apikey": VIRUSTOTAL_API_KEY
-                    },
-                    signal: AbortSignal.timeout(15000)
-                }
+            const data = await virusTotalRequest(
+                "https://www.virustotal.com/api/v3/analyses/" +
+                encodeURIComponent(id)
             );
 
-            const data = await response.json();
-
-            if (!response.ok) {
+            if (!data?.data?.attributes) {
                 return res.status(502).json({
                     success: false,
-                    error: "Unable to retrieve analysis.",
-                    status: response.status
+                    error: "Analysis data is not available yet."
                 });
             }
 
-            res.json({
+            return res.json({
                 success: true,
                 analysis: data.data
             });
 
         } catch (error) {
-            console.error("Analysis error:", error.message);
+            console.error(
+                "VirusTotal analysis error:",
+                error.message
+            );
 
-            res.status(500).json({
+            return res.status(
+                error.status === 429 ? 429 : 502
+            ).json({
                 success: false,
-                error: "Internal server error."
+                error: error.message
             });
         }
     }
@@ -214,7 +261,23 @@ app.use((req, res) => {
     });
 });
 
+// GLOBAL ERROR HANDLER
+app.use((error, req, res, next) => {
+    console.error("Server error:", error.message);
+
+    if (res.headersSent) {
+        return next(error);
+    }
+
+    res.status(500).json({
+        success: false,
+        error: "Internal server error."
+    });
+});
+
 // START SERVER
 app.listen(PORT, () => {
-    console.log(`JUSTL SECURITY API running on port ${PORT}`);
+    console.log(
+        `JUSTL SECURITY API running on port ${PORT}`
+    );
 });
