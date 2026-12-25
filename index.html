@@ -1,92 +1,80 @@
-<!DOCTYPE html>
-<html lang="id">
+<!DOCTYPE html><html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#020805">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#020805"><title>JUSTL SECURITY | Cyber Intelligence</title>
 
-<title>JUSTL SECURITY | Cyber Intelligence</title>
+<link rel="stylesheet" href="style.css?v=31">
 
-<link rel="stylesheet" href="style.css?v=26">
-</head>
-
-<body>
-
-<div class="overlay" id="overlay"></div>
-
-<button
-    class="hamburger"
-    id="hamburger"
-    aria-label="Buka menu">
-    ☰
+</head><body><div class="overlay" id="overlay"></div><button
+class="hamburger"
+id="hamburger"
+aria-label="Buka menu"
+aria-expanded="false"
+type="button">
+☰
 </button>
 
-<aside class="sidebar" id="sidebar">
+<aside class="sidebar" id="sidebar"><div class="brand">
+    <h2>JUSTL SECURITY</h2>
+    <p>CYBER INTELLIGENCE</p>
+</div>
 
-    <div class="brand">
-        <h2>JUSTL SECURITY</h2>
-        <p>CYBER INTELLIGENCE</p>
-    </div>
+<nav>
 
-    <nav>
+    <p class="nav-title">MAIN MENU</p>
 
-        <p class="nav-title">MAIN MENU</p>
+    <button class="nav-item active" data-page="dashboard" type="button">
+        ▣ Dashboard
+    </button>
 
-        <button class="nav-item active" data-page="dashboard">
-            ▣ Dashboard
-        </button>
+    <button class="nav-item" data-page="assistant" type="button">
+        ◈ AI Assistant
+    </button>
 
-        <button class="nav-item" data-page="assistant">
-            ◈ AI Assistant
-        </button>
+    <p class="nav-title">INVESTIGATION</p>
 
-        <p class="nav-title">INVESTIGATION</p>
+    <button class="nav-item" data-page="ip" type="button">
+        ⌁ IP Analyzer
+    </button>
 
-        <button class="nav-item" data-page="ip">
-            ⌁ IP Analyzer
-        </button>
+    <button class="nav-item" data-page="email" type="button">
+        ✉ Email Analyzer
+    </button>
 
-        <button class="nav-item" data-page="email">
-            ✉ Email Analyzer
-        </button>
+    <button class="nav-item" data-page="username" type="button">
+        ◎ Username Search
+    </button>
 
-        <button class="nav-item" data-page="username">
-            ◎ Username Search
-        </button>
+    <button class="nav-item" data-page="domain" type="button">
+        ⌘ Domain Checker
+    </button>
 
-        <button class="nav-item" data-page="domain">
-            ⌘ Domain Checker
-        </button>
+    <p class="nav-title">SECURITY CENTER</p>
 
-        <p class="nav-title">SECURITY CENTER</p>
+    <button class="nav-item" data-page="scam" type="button">
+        ⚠ Scam Detection
+    </button>
 
-        <button class="nav-item" data-page="scam">
-            ⚠ Scam Detection
-        </button>
+    <button class="nav-item" data-page="evidence" type="button">
+        ▤ Evidence Storage
+    </button>
 
-        <button class="nav-item" data-page="evidence">
-            ▤ Evidence Storage
-        </button>
+    <p class="nav-title">SYSTEM</p>
 
-        <p class="nav-title">SYSTEM</p>
+    <button class="nav-item" data-page="about" type="button">
+        ⓘ About System
+    </button>
 
-        <button class="nav-item" data-page="about">
-            ⓘ About System
-        </button>
+</nav>
 
-    </nav>
+<div class="sidebar-footer">
+    JUSTL SECURITY V3.1
+    <br>
+    CYBER INTELLIGENCE
+</div>
 
-    <div class="sidebar-footer">
-        JUSTL SECURITY V2.5
-        <br>
-        CYBER INTELLIGENCE
-    </div>
-
-</aside>
-
-<main class="main">
-
-<!-- ================= DASHBOARD ================= -->
+</aside><main class="main"><!-- DASHBOARD -->
 
 <section class="page active" id="page-dashboard">
 
@@ -133,7 +121,7 @@
 
         <h3>◈ SYSTEM OVERVIEW</h3>
 
-        <p>JUSTL SECURITY V2.5</p>
+        <p>JUSTL SECURITY V3.1</p>
 
         <p id="backendStatus">Backend: CHECKING...</p>
 
@@ -154,7 +142,7 @@
 
 </section>
 
-<!-- ================= AI ASSISTANT ================= -->
+<!-- AI ASSISTANT -->
 
 <section class="page" id="page-assistant">
 
@@ -168,10 +156,9 @@
 
         <textarea
             id="assistantInput"
-            placeholder="Masukkan pertanyaan...">
-        </textarea>
+            placeholder="Masukkan pertanyaan..."></textarea>
 
-        <button class="action-btn" id="assistantButton">
+        <button class="action-btn" id="assistantButton" type="button">
             ANALYZE
         </button>
 
@@ -181,7 +168,7 @@
 
 </section>
 
-<!-- ================= IP ANALYZER ================= -->
+<!-- IP ANALYZER -->
 
 <section class="page" id="page-ip">
 
@@ -189,12 +176,17 @@
 
         <h2>⌁ IP ADDRESS ANALYZER</h2>
 
+        <p>
+            Periksa informasi publik dan reputasi alamat IP.
+        </p>
+
         <input
             id="ipInput"
             type="text"
-            placeholder="Masukkan alamat IP">
+            placeholder="Contoh: 8.8.8.8"
+            autocomplete="off">
 
-        <button class="action-btn" id="ipButton">
+        <button class="action-btn" id="ipButton" type="button">
             ANALYZE IP
         </button>
 
@@ -204,7 +196,7 @@
 
 </section>
 
-<!-- ================= EMAIL ANALYZER ================= -->
+<!-- EMAIL ANALYZER -->
 
 <section class="page" id="page-email">
 
@@ -212,12 +204,17 @@
 
         <h2>✉ EMAIL ANALYZER</h2>
 
+        <p>
+            Periksa format dan indikasi risiko alamat email.
+        </p>
+
         <input
             id="emailInput"
             type="email"
-            placeholder="Masukkan alamat email">
+            placeholder="Masukkan alamat email"
+            autocomplete="off">
 
-        <button class="action-btn" id="emailButton">
+        <button class="action-btn" id="emailButton" type="button">
             CHECK EMAIL
         </button>
 
@@ -227,7 +224,7 @@
 
 </section>
 
-<!-- ================= USERNAME SEARCH ================= -->
+<!-- USERNAME SEARCH -->
 
 <section class="page" id="page-username">
 
@@ -235,12 +232,17 @@
 
         <h2>◎ USERNAME INVESTIGATION</h2>
 
+        <p>
+            Periksa jejak username pada sumber publik.
+        </p>
+
         <input
             id="usernameInput"
             type="text"
-            placeholder="Masukkan username">
+            placeholder="Masukkan username"
+            autocomplete="off">
 
-        <button class="action-btn" id="usernameButton">
+        <button class="action-btn" id="usernameButton" type="button">
             SEARCH
         </button>
 
@@ -250,7 +252,7 @@
 
 </section>
 
-<!-- ================= DOMAIN CHECKER ================= -->
+<!-- DOMAIN CHECKER -->
 
 <section class="page" id="page-domain">
 
@@ -266,9 +268,10 @@
         <input
             id="domainInput"
             type="url"
-            placeholder="https://example.com">
+            placeholder="https://example.com"
+            autocomplete="url">
 
-        <button class="action-btn" id="scanButton">
+        <button class="action-btn" id="scanButton" type="button">
             🔍 SCAN URL
         </button>
 
@@ -278,7 +281,7 @@
 
 </section>
 
-<!-- ================= SCAM DETECTION ================= -->
+<!-- SCAM DETECTION -->
 
 <section class="page" id="page-scam">
 
@@ -286,12 +289,15 @@
 
         <h2>⚠ SCAM DETECTION</h2>
 
+        <p>
+            Masukkan teks atau bukti yang ingin diperiksa.
+        </p>
+
         <textarea
             id="scamInput"
-            placeholder="Masukkan teks atau bukti yang ingin diperiksa...">
-        </textarea>
+            placeholder="Masukkan teks atau bukti yang ingin diperiksa..."></textarea>
 
-        <button class="action-btn" id="scamButton">
+        <button class="action-btn" id="scamButton" type="button">
             SCAN EVIDENCE
         </button>
 
@@ -301,7 +307,7 @@
 
 </section>
 
-<!-- ================= EVIDENCE STORAGE ================= -->
+<!-- EVIDENCE STORAGE -->
 
 <section class="page" id="page-evidence">
 
@@ -316,10 +322,12 @@
 
         <textarea
             id="evidenceContent"
-            placeholder="Isi laporan atau bukti...">
-        </textarea>
+            placeholder="Isi laporan atau bukti..."></textarea>
 
-        <button class="action-btn" id="saveEvidenceButton">
+        <button
+            class="action-btn"
+            id="saveEvidenceButton"
+            type="button">
             SAVE REPORT
         </button>
 
@@ -337,17 +345,17 @@
 
 </section>
 
-<!-- ================= ABOUT ================= -->
+<!-- ABOUT SYSTEM -->
 
 <section class="page" id="page-about">
 
     <div class="panel">
 
-        <h2>◈ JUSTL SECURITY V2.5</h2>
+        <h2>◈ JUSTL SECURITY V3.1</h2>
 
         <p>SYSTEM NAME: JUSTL SECURITY</p>
 
-        <p>VERSION: 2.5.0</p>
+        <p>VERSION: 3.1.0</p>
 
         <p>PLATFORM: WEB DASHBOARD</p>
 
@@ -355,7 +363,11 @@
 
         <p>BACKEND: RAILWAY NODE.JS</p>
 
+        <p>AI ENGINE: CLOUDFLARE WORKERS AI</p>
+
         <p>INTELLIGENCE: VIRUSTOTAL API</p>
+
+        <p>IP INTELLIGENCE: IPWHOIS</p>
 
         <p>PURPOSE: CYBER SECURITY INVESTIGATION</p>
 
@@ -369,22 +381,13 @@
 
 </section>
 
-<!-- ================= FOOTER ================= -->
+<!-- FOOTER -->
 
 <footer>
-
     JUSTL SECURITY © 2026
-
     <br>
-
     AI-POWERED CYBER INTELLIGENCE
-
 </footer>
 
-</main>
-
-<!-- CACHE VERSION 26 -->
-<script src="script.js?v=26"></script>
-
-</body>
+</main><!-- JAVASCRIPT CACHE VERSION 31 --><script src="script.js?v=31" defer></script></body>
 </html>
