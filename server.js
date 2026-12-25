@@ -38,11 +38,11 @@ app.use(express.json({ limit: "10kb" }));
 
 function createRateLimiter(maxRequests) {
     const requests = new Map();
+    const windowMs = 60000;
 
     return (req, res, next) => {
         const now = Date.now();
         const key = req.ip || "unknown";
-        const windowMs = 60000;
 
         const recent = (requests.get(key) || [])
             .filter(time => now - time < windowMs);
@@ -275,10 +275,12 @@ async function analyzeEmailDomain(domain) {
     return {
         mx,
         addresses,
+
         spf: {
             found: Boolean(spf),
             record: spf
         },
+
         dmarc: {
             found: Boolean(dmarc),
             record: dmarc
@@ -352,10 +354,14 @@ function analyzeEmailHeaders(input) {
         to: getHeader("To"),
         date: getHeader("Date"),
         message_id: getHeader("Message-ID"),
+
         authentication_results: authentication,
+
         received_count: received.length,
         received_servers: received,
+
         indicators,
+
         note: "Header email dapat dimanipulasi. Data ini bukan bukti identitas atau lokasi pengirim."
     };
 }
@@ -368,7 +374,7 @@ app.get("/health", (req, res) => {
     res.json({
         success: true,
         system: "JUSTL SECURITY",
-        version: "3.3",
+        version: "3.4",
         backend: "online",
 
         integrations: {
@@ -491,6 +497,7 @@ app.post(
 
                 result: {
                     ip: data.ip,
+
                     version: ipVersion === 4
                         ? "IPv4"
                         : "IPv6",
@@ -659,6 +666,7 @@ app.post(
                     assessment: {
                         risk_level: riskLevel,
                         indicators,
+
                         note: "Analisis ini memeriksa indikator teknis domain. Tidak membuktikan kepemilikan atau keberadaan mailbox."
                     }
                 },
@@ -749,7 +757,7 @@ app.post(
                 );
             }
 
-const systemPrompt = `
+            const systemPrompt = `
 You are JUSTL AI, the official cybersecurity assistant of JUSTL SECURITY.
 
 Respond in the same language as the user.
@@ -774,36 +782,4 @@ RULES:
 - Do not invent scan results.
 - Never claim to scan something without actual data.
 - Distinguish verified facts from assumptions.
-- Never claim something is completely safe based on limited information.
-- Do not generate code unless requested.
-
-For security reports, use:
-
-[JUSTL SECURITY REPORT]
-
-Target:
-Assessment:
-Risk Level:
-Indicators:
-Recommendation:
-Conclusion:
-
-SAFETY:
-
-- Only provide legal and defensive cybersecurity assistance.
-- Never facilitate unauthorized access.
-- Never provide malware deployment instructions.
-- Never help steal credentials or compromise accounts.
-
-For greetings, respond naturally.
-For simple questions, give simple answers.
-`;
-
-const prompt = `
-${systemPrompt}
-
-USER MESSAGE:
-${message.trim()}
-
-JUSTL AI RESPONSE:
-`;
+- Never
