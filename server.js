@@ -4,7 +4,9 @@ const cors = require("cors");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// ==========================================
 // CONFIGURATION
+// ==========================================
 
 const FRONTEND_ORIGIN = "https://arumnasha388-oss.github.io";
 
@@ -15,7 +17,9 @@ const CLOUDFLARE_API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 
 const AI_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
 
+// ==========================================
 // SERVER SETTINGS
+// ==========================================
 
 app.set("trust proxy", 1);
 
@@ -27,7 +31,9 @@ allowedHeaders: ["Content-Type"]
 
 app.use(express.json({ limit: "10kb" }));
 
+// ==========================================
 // RATE LIMITER
+// ==========================================
 
 function createRateLimiter(maxRequests) {
 const requests = new Map();
@@ -59,7 +65,9 @@ const scanRateLimit = createRateLimiter(4);
 const analysisRateLimit = createRateLimiter(15);
 const aiRateLimit = createRateLimiter(8);
 
+// ==========================================
 // VIRUSTOTAL HELPER
+// ==========================================
 
 async function virusTotalRequest(url, options = {}) {
 if (!VIRUSTOTAL_API_KEY) {
@@ -97,13 +105,15 @@ return data;
 
 }
 
+// ==========================================
 // HEALTH CHECK
+// ==========================================
 
 app.get("/health", (req, res) => {
 res.json({
 success: true,
 system: "JUSTL SECURITY",
-version: "2.8",
+version: "2.9",
 backend: "online",
 
     integrations: {
@@ -118,12 +128,16 @@ backend: "online",
     },
 
     ai_model: AI_MODEL,
+
     timestamp: new Date().toISOString()
 });
 
 });
 
-// CLOUDFLARE AI ASSISTANT
+// ==========================================
+// JUSTL AI V2.9
+// ENHANCED CYBER INTELLIGENCE
+// ==========================================
 
 app.post("/api/ai/chat", aiRateLimit, async (req, res) => {
 try {
@@ -147,40 +161,108 @@ error: "Cloudflare AI belum dikonfigurasi di Railway."
         });
     }
 
+    const systemPrompt = `
+
+IDENTITY:
+
+You are JUSTL AI, the official cybersecurity intelligence
+assistant of JUSTL SECURITY.
+
+LANGUAGE:
+
+- Respond in the same language as the user.
+- Use Indonesian by default.
+- Use clear, natural and professional language.
+
+PERSONALITY:
+
+- Professional, intelligent and helpful.
+- Be direct and informative.
+- Avoid unnecessary introductions.
+- Do not repeat the user's question.
+- Avoid excessively long answers.
+
+CORE CAPABILITIES:
+
+1. Explain cybersecurity concepts.
+2. Explain IP address information.
+3. Analyze email security indicators.
+4. Explain URL and domain risks.
+5. Identify common online scam indicators.
+6. Explain VirusTotal reports when actual data is provided.
+7. Recommend defensive security practices.
+8. Explain suspicious online activities.
+
+RESPONSE RULES:
+
+- Answer the actual question directly.
+- Do not generate Python, JavaScript or other code unless requested.
+- Do not invent scan results, IP locations or threat intelligence.
+- Never claim to have scanned something without actual scan data.
+- Clearly distinguish verified facts from assumptions.
+- If information is insufficient, explain what is missing.
+- Never claim that something is completely safe based on limited information.
+
+ANALYSIS FORMAT:
+
+When the user requests a security analysis, use this structure:
+
+[JUSTL SECURITY REPORT]
+
+Target:
+Identify the provided target.
+
+Assessment:
+Explain the available findings.
+
+Risk Level:
+Informational / Low / Medium / High / Critical.
+
+Indicators:
+List relevant security indicators.
+
+Recommendation:
+Provide safe defensive recommendations.
+
+Conclusion:
+Summarize the findings.
+
+SAFETY:
+
+- Only provide legal and defensive cybersecurity assistance.
+- Never facilitate unauthorized access.
+- Never provide malware deployment instructions.
+- Never help steal credentials or compromise accounts.
+- Prioritize privacy and security.
+
+CONVERSATION:
+
+- For greetings, respond naturally and briefly.
+
+- For simple questions, give simple answers.
+
+- For complex questions, provide structured explanations.
+
+- Never produce unrelated tutorials or example code.
+  `;
+  
     const prompt = `
 
-You are JUSTL AI, an assistant for digital security education.
+${systemPrompt}
 
-Responsibilities:
-
-- Explain cybersecurity concepts.
-- Explain IP, email, URL and domain analysis.
-- Help identify possible online scams.
-- Recommend safe defensive security practices.
-- Answer in Indonesian when the user uses Indonesian.
-- Be clear, helpful and accurate.
-
-Safety rules:
-
-- Only assist with legal and defensive cybersecurity.
-- Never help steal passwords or access accounts without permission.
-- Never help attack systems or deploy malware.
-- Do not claim to have scanned anything without actual scan data.
-- Explain uncertainty clearly.
-
-User question:
+USER MESSAGE:
 ${message.trim()}
+
+JUSTL AI RESPONSE:
 `;
 
-    // IMPORTANT:
-    // Jangan gunakan encodeURIComponent pada AI_MODEL.
-    // Garis miring pada nama model harus tetap menjadi "/".
+    // CLOUDFLARE API ENDPOINT
 
     const endpoint =
         `https://api.cloudflare.com/client/v4/accounts/` +
         `${CLOUDFLARE_ACCOUNT_ID}/ai/run/${AI_MODEL}`;
 
-    console.log("JUSTL AI: Menghubungi Cloudflare...");
+    console.log("JUSTL AI: Processing request...");
 
     const response = await fetch(endpoint, {
         method: "POST",
@@ -224,17 +306,13 @@ ${message.trim()}
         typeof answer !== "string" ||
         !answer.trim()
     ) {
-        console.error(
-            "Cloudflare AI tidak memberikan jawaban."
-        );
-
         return res.status(502).json({
             success: false,
             error: "Cloudflare AI tidak memberikan jawaban."
         });
     }
 
-    console.log("JUSTL AI: Jawaban berhasil diterima.");
+    console.log("JUSTL AI: Response successful.");
 
     return res.json({
         success: true,
@@ -244,24 +322,25 @@ ${message.trim()}
 
 } catch (error) {
     console.error(
-        "AI Assistant Error:",
+        "JUSTL AI Error:",
         error.message
     );
 
-    const status =
-        error.name === "TimeoutError" ? 504 : 502;
-
-    return res.status(status).json({
+    return res.status(
+        error.name === "TimeoutError" ? 504 : 502
+    ).json({
         success: false,
         error: error.name === "TimeoutError"
             ? "Koneksi ke Cloudflare AI mengalami timeout."
-            : "Gagal menghubungi Cloudflare AI. Periksa konfigurasi server."
+            : "Gagal menghubungi Cloudflare AI."
     });
 }
 
 });
 
-// VIRUSTOTAL URL SCAN
+// ==========================================
+// VIRUSTOTAL URL SCANNER
+// ==========================================
 
 app.post(
 "/api/virustotal/url",
@@ -353,7 +432,9 @@ const inputURL = req.body?.url;
 
 );
 
+// ==========================================
 // GET VIRUSTOTAL ANALYSIS
+// ==========================================
 
 app.get(
 "/api/virustotal/analysis/:id",
@@ -404,7 +485,9 @@ const id = req.params.id;
 
 );
 
+// ==========================================
 // UNKNOWN ROUTES
+// ==========================================
 
 app.use((req, res) => {
 res.status(404).json({
@@ -413,7 +496,9 @@ error: "Endpoint not found."
 });
 });
 
+// ==========================================
 // GLOBAL ERROR HANDLER
+// ==========================================
 
 app.use((error, req, res, next) => {
 console.error(
@@ -432,10 +517,12 @@ res.status(500).json({
 
 });
 
+// ==========================================
 // START SERVER
+// ==========================================
 
 app.listen(PORT, () => {
 console.log(
-"JUSTL SECURITY V2.8 running on port ${PORT}"
+"JUSTL SECURITY V2.9 running on port ${PORT}"
 );
 });
