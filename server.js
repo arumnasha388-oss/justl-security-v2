@@ -13,7 +13,6 @@ const PORT = process.env.PORT || 3000;
 const FRONTEND_ORIGIN = "https://arumnasha388-oss.github.io";
 
 const VIRUSTOTAL_API_KEY = process.env.VIRUSTOTAL_API_KEY;
-
 const CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const CLOUDFLARE_API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 
@@ -42,7 +41,7 @@ function createRateLimiter(maxRequests) {
 
     return (req, res, next) => {
         const now = Date.now();
-        const key = req.ip;
+        const key = req.ip || "unknown";
         const windowMs = 60000;
 
         const recent = (requests.get(key) || [])
@@ -69,6 +68,25 @@ const ipRateLimit = createRateLimiter(15);
 const emailRateLimit = createRateLimiter(10);
 
 // ==========================================
+// GENERAL HELPERS
+// ==========================================
+
+function errorResponse(res, status, message) {
+    return res.status(status).json({
+        success: false,
+        error: message
+    });
+}
+
+function isValidString(value, maxLength) {
+    return (
+        typeof value === "string" &&
+        value.trim().length > 0 &&
+        value.length <= maxLength
+    );
+}
+
+// ==========================================
 // VIRUSTOTAL HELPER
 // ==========================================
 
@@ -84,20 +102,25 @@ async function virusTotalRequest(url, options = {}) {
 
     const response = await fetch(url, {
         ...options,
-
         headers: {
             "x-apikey": VIRUSTOTAL_API_KEY,
             ...(options.headers || {})
         },
-
         signal: AbortSignal.timeout(20000)
     });
 
-    const data = await response.json();
+    let data;
+
+    try {
+        data = await response.json();
+    } catch {
+        data = {};
+    }
 
     if (!response.ok) {
         const error = new Error(
-            data?.error?.message || "VirusTotal request failed."
+            data?.error?.message ||
+            "VirusTotal request failed."
         );
 
         error.status = response.status;
@@ -108,14 +131,14 @@ async function virusTotalRequest(url, options = {}) {
 }
 
 // ==========================================
-// EMAIL INTELLIGENCE HELPERS
+// EMAIL VALIDATION
 // ==========================================
 
 function validateEmail(email) {
     if (
         typeof email !== "string" ||
-        email.length > 254 ||
-        email.length < 5
+        email.length < 5 ||
+        email.length > 254
     ) {
         return false;
     }
@@ -155,6 +178,10 @@ function validateEmail(email) {
     );
 }
 
+// ==========================================
+// DISPOSABLE EMAIL DATABASE
+// ==========================================
+
 const disposableDomains = new Set([
     "mailinator.com",
     "tempmail.com",
@@ -168,12 +195,16 @@ const disposableDomains = new Set([
     "maildrop.cc"
 ]);
 
+// ==========================================
+// DNS HELPERS
+// ==========================================
+
 async function lookupMX(domain) {
     try {
         const records = await dns.resolveMx(domain);
 
         return {
-            available: true,
+            available: records.length > 0,
             records: records
                 .sort((a, b) => a.priority - b.priority)
                 .map(record => ({
@@ -197,15 +228,41 @@ async function lookupTXT(domain) {
     }
 }
 
-async function analyzeEmailDomain(domain) {
-    const [mx, txt, dmarcTXT] = await Promise.all([
-        lookupMX(domain),
-        lookupTXT(domain),
-        lookupTXT(`_dmarc.${domain}`)
-    ]);
+async function lookupDomainAddress(domain) {
+    try {
+        const records = await dns.lookup(domain, {
+            all: true
+        });
 
-    const txtRecords = txt.map(record => record.join(""));
-    const dmarcRecords = dmarcTXT.map(record => record.join(""));
+        return records.map(record => ({
+            address: record.address,
+            family: record.family
+        }));
+    } catch {
+        return [];
+    }
+}
+
+// ==========================================
+// EMAIL DOMAIN INTELLIGENCE
+// ==========================================
+
+async function analyzeEmailDomain(domain) {
+    const [mx, txt, dmarcTXT, addresses] =
+        await Promise.all([
+            lookupMX(domain),
+            lookupTXT(domain),
+            lookupTXT(`_dmarc.${domain}`),
+            lookupDomainAddress(domain)
+        ]);
+
+    const txtRecords = txt.map(record =>
+        record.join("")
+    );
+
+    const dmarcRecords = dmarcTXT.map(record =>
+        record.join("")
+    );
 
     const spf = txtRecords.find(record =>
         record.toLowerCase().startsWith("v=spf1")
@@ -217,6 +274,7 @@ async function analyzeEmailDomain(domain) {
 
     return {
         mx,
+        addresses,
         spf: {
             found: Boolean(spf),
             record: spf
@@ -242,35 +300,37 @@ function analyzeEmailHeaders(input) {
     }
 
     const lines = input.split(/\r?\n/);
+    const unfolded = [];
+
+    for (const line of lines) {
+        if (/^\s/.test(line) && unfolded.length) {
+            unfolded[unfolded.length - 1] +=
+                " " + line.trim();
+        } else {
+            unfolded.push(line);
+        }
+    }
 
     const getHeader = name => {
-        const regex = new RegExp(
-            "^" + name + "\\s*:\\s*(.*)$",
-            "i"
+        const line = unfolded.find(item =>
+            new RegExp("^" + name + "\\s*:", "i").test(item)
         );
 
-        const index = lines.findIndex(line => regex.test(line));
+        if (!line) return null;
 
-        if (index === -1) return null;
-
-        let value = lines[index].replace(regex, "$1").trim();
-
-        for (let i = index + 1; i < lines.length; i++) {
-            if (/^\s/.test(lines[i])) {
-                value += " " + lines[i].trim();
-            } else {
-                break;
-            }
-        }
-
-        return value;
+        return line
+            .replace(new RegExp("^" + name + "\\s*:", "i"), "")
+            .trim();
     };
 
-    const received = lines
+    const received = unfolded
         .filter(line => /^Received\s*:/i.test(line))
-        .map(line => line.replace(/^Received\s*:\s*/i, "").trim());
+        .map(line =>
+            line.replace(/^Received\s*:\s*/i, "").trim()
+        );
 
-    const authentication = getHeader("Authentication-Results");
+    const authentication =
+        getHeader("Authentication-Results");
 
     const indicators = [];
 
@@ -296,7 +356,7 @@ function analyzeEmailHeaders(input) {
         received_count: received.length,
         received_servers: received,
         indicators,
-        note: "Header email dapat dimanipulasi. Informasi ini bukan bukti identitas atau lokasi pengirim."
+        note: "Header email dapat dimanipulasi. Data ini bukan bukti identitas atau lokasi pengirim."
     };
 }
 
@@ -308,7 +368,7 @@ app.get("/health", (req, res) => {
     res.json({
         success: true,
         system: "JUSTL SECURITY",
-        version: "3.2",
+        version: "3.3",
         backend: "online",
 
         integrations: {
@@ -317,7 +377,8 @@ app.get("/health", (req, res) => {
                 : "not_connected",
 
             cloudflare_ai:
-                CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN
+                CLOUDFLARE_ACCOUNT_ID &&
+                CLOUDFLARE_API_TOKEN
                     ? "configured"
                     : "not_connected",
 
@@ -332,7 +393,7 @@ app.get("/health", (req, res) => {
 });
 
 // ==========================================
-// IP ANALYZER V3.0
+// IP ANALYZER
 // ==========================================
 
 app.post(
@@ -342,52 +403,51 @@ app.post(
         try {
             const inputIP = req.body?.ip;
 
-            if (
-                typeof inputIP !== "string" ||
-                !inputIP.trim() ||
-                inputIP.length > 100
-            ) {
-                return res.status(400).json({
-                    success: false,
-                    error: "Masukkan alamat IP yang valid."
-                });
+            if (!isValidString(inputIP, 100)) {
+                return errorResponse(
+                    res,
+                    400,
+                    "Masukkan alamat IP yang valid."
+                );
             }
 
             const ip = inputIP.trim();
             const ipVersion = net.isIP(ip);
 
             if (!ipVersion) {
-                return res.status(400).json({
-                    success: false,
-                    error: "Format alamat IPv4 atau IPv6 tidak valid."
-                });
+                return errorResponse(
+                    res,
+                    400,
+                    "Format alamat IPv4 atau IPv6 tidak valid."
+                );
             }
 
             const response = await fetch(
                 `https://ipwho.is/${encodeURIComponent(ip)}`,
                 {
-                    method: "GET",
                     headers: {
-                        "Accept": "application/json"
+                        Accept: "application/json"
                     },
                     signal: AbortSignal.timeout(15000)
                 }
             );
 
             if (!response.ok) {
-                return res.status(502).json({
-                    success: false,
-                    error: "Layanan IP intelligence sedang tidak tersedia."
-                });
+                return errorResponse(
+                    res,
+                    502,
+                    "Layanan IP intelligence tidak tersedia."
+                );
             }
 
             const data = await response.json();
 
             if (!data.success) {
-                return res.status(400).json({
-                    success: false,
-                    error: data.message || "IP tidak dapat dianalisis."
-                });
+                return errorResponse(
+                    res,
+                    400,
+                    data.message || "IP tidak dapat dianalisis."
+                );
             }
 
             const connection = data.connection || {};
@@ -395,16 +455,33 @@ app.post(
 
             const indicators = [];
 
-            if (security.is_vpn) indicators.push("VPN detected");
-            if (security.is_proxy) indicators.push("Proxy detected");
-            if (security.is_tor) indicators.push("Tor detected");
-            if (security.is_hosting) indicators.push("Hosting provider");
+            if (security.is_vpn) {
+                indicators.push("VPN detected");
+            }
+
+            if (security.is_proxy) {
+                indicators.push("Proxy detected");
+            }
+
+            if (security.is_tor) {
+                indicators.push("Tor detected");
+            }
+
+            if (security.is_hosting) {
+                indicators.push("Hosting provider");
+            }
 
             let riskLevel = "INFORMATIONAL";
 
-            if (security.is_tor || security.is_proxy) {
+            if (
+                security.is_tor ||
+                security.is_proxy
+            ) {
                 riskLevel = "REVIEW REQUIRED";
-            } else if (security.is_vpn || security.is_hosting) {
+            } else if (
+                security.is_vpn ||
+                security.is_hosting
+            ) {
                 riskLevel = "LOW";
             }
 
@@ -414,7 +491,9 @@ app.post(
 
                 result: {
                     ip: data.ip,
-                    version: ipVersion === 4 ? "IPv4" : "IPv6",
+                    version: ipVersion === 4
+                        ? "IPv4"
+                        : "IPv6",
 
                     location: {
                         country: data.country || "Unknown",
@@ -449,22 +528,22 @@ app.post(
             });
 
         } catch (error) {
-            console.error("IP Analyzer Error:", error.message);
+            console.error(
+                "IP Analyzer Error:",
+                error.message
+            );
 
-            return res.status(
-                error.name === "TimeoutError" ? 504 : 502
-            ).json({
-                success: false,
-                error: error.name === "TimeoutError"
-                    ? "Koneksi ke layanan IP intelligence mengalami timeout."
-                    : "Gagal melakukan analisis IP."
-            });
+            return errorResponse(
+                res,
+                error.name === "TimeoutError" ? 504 : 502,
+                "Gagal melakukan analisis IP."
+            );
         }
     }
 );
 
 // ==========================================
-// EMAIL ANALYZER V3.2
+// EMAIL ANALYZER
 // ==========================================
 
 app.post(
@@ -474,64 +553,84 @@ app.post(
         try {
             const input = req.body?.email;
 
-            if (
-                typeof input !== "string" ||
-                !input.trim() ||
-                input.length > 254
-            ) {
-                return res.status(400).json({
-                    success: false,
-                    error: "Masukkan alamat email yang valid."
-                });
+            if (!isValidString(input, 254)) {
+                return errorResponse(
+                    res,
+                    400,
+                    "Masukkan alamat email yang valid."
+                );
             }
 
             const email = input.trim().toLowerCase();
 
             if (!validateEmail(email)) {
-                return res.status(400).json({
-                    success: false,
-                    error: "Format alamat email tidak valid."
-                });
+                return errorResponse(
+                    res,
+                    400,
+                    "Format alamat email tidak valid."
+                );
             }
 
             const domain = email.split("@")[1];
 
-            const domainInfo = await analyzeEmailDomain(domain);
+            const domainInfo =
+                await analyzeEmailDomain(domain);
 
             const indicators = [];
 
             if (!domainInfo.mx.available) {
-                indicators.push("MX record tidak ditemukan atau tidak dapat diperiksa.");
+                indicators.push(
+                    "MX record tidak ditemukan atau tidak dapat diperiksa."
+                );
             }
 
             if (!domainInfo.spf.found) {
-                indicators.push("SPF record tidak ditemukan.");
+                indicators.push(
+                    "SPF record tidak ditemukan."
+                );
             }
 
             if (!domainInfo.dmarc.found) {
-                indicators.push("DMARC record tidak ditemukan.");
+                indicators.push(
+                    "DMARC record tidak ditemukan."
+                );
             }
 
-            const disposable = disposableDomains.has(domain);
+            if (!domainInfo.addresses.length) {
+                indicators.push(
+                    "DNS address record tidak ditemukan."
+                );
+            }
+
+            const disposable =
+                disposableDomains.has(domain);
 
             if (disposable) {
-                indicators.push("Domain termasuk daftar email sementara yang dikenal.");
+                indicators.push(
+                    "Domain termasuk daftar email sementara yang dikenal."
+                );
             }
 
             let riskLevel = "LOW";
 
-            if (disposable || !domainInfo.mx.available) {
+            if (
+                disposable ||
+                (
+                    !domainInfo.mx.available &&
+                    !domainInfo.addresses.length
+                )
+            ) {
                 riskLevel = "HIGH";
             } else if (
                 !domainInfo.spf.found ||
-                !domainInfo.dmarc.found
+                !domainInfo.dmarc.found ||
+                !domainInfo.mx.available
             ) {
                 riskLevel = "MEDIUM";
             }
 
             return res.json({
                 success: true,
-
                 analyzer: "JUSTL EMAIL INTELLIGENCE",
 
                 result: {
@@ -540,24 +639,27 @@ app.post(
 
                     validation: {
                         format_valid: true,
-                        domain_valid: true
+                        domain_valid:
+                            domainInfo.addresses.length > 0
                     },
 
                     domain_intelligence: {
                         mx: domainInfo.mx,
+                        addresses: domainInfo.addresses,
                         spf: domainInfo.spf,
                         dmarc: domainInfo.dmarc
                     },
 
                     reputation: {
                         disposable_email: disposable,
-                        reputation_check: "Not independently verified"
+                        reputation_check:
+                            "Not independently verified"
                     },
 
                     assessment: {
                         risk_level: riskLevel,
                         indicators,
-                        note: "Penilaian berdasarkan indikator teknis yang tersedia, bukan bukti bahwa pemilik email melakukan aktivitas berbahaya."
+                        note: "Analisis ini memeriksa indikator teknis domain. Tidak membuktikan kepemilikan atau keberadaan mailbox."
                     }
                 },
 
@@ -566,12 +668,16 @@ app.post(
             });
 
         } catch (error) {
-            console.error("Email Analyzer Error:", error.message);
+            console.error(
+                "Email Analyzer Error:",
+                error.message
+            );
 
-            return res.status(502).json({
-                success: false,
-                error: "Gagal melakukan analisis email. Silakan coba lagi."
-            });
+            return errorResponse(
+                res,
+                502,
+                "Gagal melakukan analisis email."
+            );
         }
     }
 );
@@ -586,24 +692,22 @@ app.post(
     (req, res) => {
         const headers = req.body?.headers;
 
-        if (
-            typeof headers !== "string" ||
-            !headers.trim() ||
-            headers.length > 8000
-        ) {
-            return res.status(400).json({
-                success: false,
-                error: "Header email tidak valid atau terlalu panjang."
-            });
+        if (!isValidString(headers, 8000)) {
+            return errorResponse(
+                res,
+                400,
+                "Header email tidak valid atau terlalu panjang."
+            );
         }
 
         const result = analyzeEmailHeaders(headers);
 
         if (!result) {
-            return res.status(400).json({
-                success: false,
-                error: "Header email gagal dianalisis."
-            });
+            return errorResponse(
+                res,
+                400,
+                "Header email gagal dianalisis."
+            );
         }
 
         return res.json({
@@ -616,39 +720,44 @@ app.post(
 );
 
 // ==========================================
-// JUSTL AI V2.9
+// JUSTL AI
 // ==========================================
 
-app.post("/api/ai/chat", aiRateLimit, async (req, res) => {
-    try {
-        if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN) {
-            return res.status(503).json({
-                success: false,
-                error: "Cloudflare AI belum dikonfigurasi di Railway."
-            });
-        }
+app.post(
+    "/api/ai/chat",
+    aiRateLimit,
+    async (req, res) => {
+        try {
+            if (
+                !CLOUDFLARE_ACCOUNT_ID ||
+                !CLOUDFLARE_API_TOKEN
+            ) {
+                return errorResponse(
+                    res,
+                    503,
+                    "Cloudflare AI belum dikonfigurasi di Railway."
+                );
+            }
 
-        const message = req.body?.message;
+            const message = req.body?.message;
 
-        if (
-            typeof message !== "string" ||
-            !message.trim() ||
-            message.length > 3000
-        ) {
-            return res.status(400).json({
-                success: false,
-                error: "Pesan tidak valid atau terlalu panjang."
-            });
-        }
+            if (!isValidString(message, 3000)) {
+                return errorResponse(
+                    res,
+                    400,
+                    "Pesan tidak valid atau terlalu panjang."
+                );
+            }
 
-        const systemPrompt = `
-You are JUSTL AI, the official cybersecurity intelligence assistant of JUSTL SECURITY.
+            const systemPrompt = `
+You are JUSTL AI, the official cybersecurity assistant of JUSTL SECURITY.
 
-Respond in the same language as the user. Use Indonesian by default.
+Respond in the same language as the user.
+Use Indonesian by default.
 
 Be professional, clear, concise and helpful.
 
-CORE CAPABILITIES:
+CAPABILITIES:
 
 1. Explain cybersecurity concepts.
 2. Explain IP address information.
@@ -659,81 +768,10 @@ CORE CAPABILITIES:
 7. Recommend defensive security practices.
 8. Explain suspicious online activities.
 
-RESPONSE RULES:
+RULES:
 
 - Answer the actual question directly.
-- Do not generate code unless requested.
-- Do not invent scan results or threat intelligence.
-- Never claim to have scanned something without actual scan data.
-- Distinguish verified facts from assumptions.
-- Never claim something is completely safe based on limited information.
-
-When a security analysis is requested, use:
-
-[JUSTL SECURITY REPORT]
-
-Target:
-Assessment:
-Risk Level:
-Indicators:
-Recommendation:
-Conclusion:
-
-SAFETY:
-
-- Only provide legal and defensive cybersecurity assistance.
-- Never facilitate unauthorized access.
-- Never provide malware deployment instructions.
-- Never help steal credentials or compromise accounts.
-
-For greetings, respond naturally and briefly.
-For simple questions, give simple answers.
-Avoid unrelated tutorials and example code.
-`;
-
-        const prompt = `
-${systemPrompt}
-
-USER MESSAGE:
-${message.trim()}
-
-JUSTL AI RESPONSE:
-`;
-
-        const endpoint =
-            `https://api.cloudflare.com/client/v4/accounts/` +
-            `${CLOUDFLARE_ACCOUNT_ID}/ai/run/${AI_MODEL}`;
-
-        console.log("JUSTL AI: Processing request...");
-
-        const response = await fetch(endpoint, {
-            method: "POST",
-
-            headers: {
-                "Authorization": `Bearer ${CLOUDFLARE_API_TOKEN}`,
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({
-                prompt,
-                max_tokens: 700,
-                temperature: 0.5
-            }),
-
-            signal: AbortSignal.timeout(60000)
-        });
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-            const cloudflareErrors = Array.isArray(data.errors)
-                ? data.errors.map(item => item.message).join("; ")
-                : "Unknown Cloudflare error";
-
-            console.error(
-                "Cloudflare AI Error:",
-                response.status,
-                cloudflareErrors
-            );
-
-      
+- Do not invent scan results.
+- Never claim to scan something without actual data.
+- Distinguish facts from assumptions.
+- Never claim someth
