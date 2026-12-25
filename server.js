@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const net = require("node:net");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -64,6 +65,7 @@ return (req, res, next) => {
 const scanRateLimit = createRateLimiter(4);
 const analysisRateLimit = createRateLimiter(15);
 const aiRateLimit = createRateLimiter(8);
+const ipRateLimit = createRateLimiter(15);
 
 // ==========================================
 // VIRUSTOTAL HELPER
@@ -113,7 +115,7 @@ app.get("/health", (req, res) => {
 res.json({
 success: true,
 system: "JUSTL SECURITY",
-version: "2.9",
+version: "3.0",
 backend: "online",
 
     integrations: {
@@ -124,19 +126,154 @@ backend: "online",
         cloudflare_ai:
             CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN
                 ? "configured"
-                : "not_connected"
+                : "not_connected",
+
+        ip_analyzer: "available"
     },
 
     ai_model: AI_MODEL,
-
     timestamp: new Date().toISOString()
 });
 
 });
 
 // ==========================================
+// IP ANALYZER V3.0
+// ==========================================
+
+app.post(
+"/api/ip/analyze",
+ipRateLimit,
+async (req, res) => {
+try {
+const inputIP = req.body?.ip;
+
+        if (
+            typeof inputIP !== "string" ||
+            !inputIP.trim() ||
+            inputIP.length > 100
+        ) {
+            return res.status(400).json({
+                success: false,
+                error: "Masukkan alamat IP yang valid."
+            });
+        }
+
+        const ip = inputIP.trim();
+
+        const ipVersion = net.isIP(ip);
+
+        if (!ipVersion) {
+            return res.status(400).json({
+                success: false,
+                error: "Format alamat IPv4 atau IPv6 tidak valid."
+            });
+        }
+
+        const response = await fetch(
+            `https://ipwho.is/${encodeURIComponent(ip)}`,
+            {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
+                },
+                signal: AbortSignal.timeout(15000)
+            }
+        );
+
+        if (!response.ok) {
+            return res.status(502).json({
+                success: false,
+                error: "Layanan IP intelligence sedang tidak tersedia."
+            });
+        }
+
+        const data = await response.json();
+
+        if (!data.success) {
+            return res.status(400).json({
+                success: false,
+                error: data.message || "IP tidak dapat dianalisis."
+            });
+        }
+
+        const connection = data.connection || {};
+        const security = data.security || {};
+
+        const indicators = [];
+
+        if (security.is_vpn) indicators.push("VPN detected");
+        if (security.is_proxy) indicators.push("Proxy detected");
+        if (security.is_tor) indicators.push("Tor detected");
+        if (security.is_hosting) indicators.push("Hosting provider");
+
+        let riskLevel = "INFORMATIONAL";
+
+        if (security.is_tor || security.is_proxy) {
+            riskLevel = "REVIEW REQUIRED";
+        } else if (security.is_vpn || security.is_hosting) {
+            riskLevel = "LOW";
+        }
+
+        return res.json({
+            success: true,
+
+            analyzer: "JUSTL IP INTELLIGENCE",
+
+            result: {
+                ip: data.ip,
+                version: ipVersion === 4 ? "IPv4" : "IPv6",
+
+                location: {
+                    country: data.country || "Unknown",
+                    country_code: data.country_code || "Unknown",
+                    region: data.region || "Unknown",
+                    city: data.city || "Unknown",
+                    continent: data.continent || "Unknown"
+                },
+
+                network: {
+                    isp: connection.isp || "Unknown",
+                    organization: connection.org || "Unknown",
+                    asn: connection.asn || "Unknown"
+                },
+
+                security: {
+                    vpn: security.is_vpn ?? null,
+                    proxy: security.is_proxy ?? null,
+                    tor: security.is_tor ?? null,
+                    hosting: security.is_hosting ?? null,
+                    indicators
+                },
+
+                assessment: {
+                    risk_level: riskLevel,
+                    note: "Indikator jaringan bukan bukti bahwa IP melakukan aktivitas berbahaya."
+                }
+            },
+
+            source: "ipwho.is",
+            timestamp: new Date().toISOString()
+        });
+
+    } catch (error) {
+        console.error("IP Analyzer Error:", error.message);
+
+        return res.status(
+            error.name === "TimeoutError" ? 504 : 502
+        ).json({
+            success: false,
+            error: error.name === "TimeoutError"
+                ? "Koneksi ke layanan IP intelligence mengalami timeout."
+                : "Gagal melakukan analisis IP."
+        });
+    }
+}
+
+);
+
+// ==========================================
 // JUSTL AI V2.9
-// ENHANCED CYBER INTELLIGENCE
 // ==========================================
 
 app.post("/api/ai/chat", aiRateLimit, async (req, res) => {
@@ -163,24 +300,11 @@ error: "Cloudflare AI belum dikonfigurasi di Railway."
 
     const systemPrompt = `
 
-IDENTITY:
+You are JUSTL AI, the official cybersecurity intelligence assistant of JUSTL SECURITY.
 
-You are JUSTL AI, the official cybersecurity intelligence
-assistant of JUSTL SECURITY.
+Respond in the same language as the user. Use Indonesian by default.
 
-LANGUAGE:
-
-- Respond in the same language as the user.
-- Use Indonesian by default.
-- Use clear, natural and professional language.
-
-PERSONALITY:
-
-- Professional, intelligent and helpful.
-- Be direct and informative.
-- Avoid unnecessary introductions.
-- Do not repeat the user's question.
-- Avoid excessively long answers.
+Be professional, clear, concise and helpful.
 
 CORE CAPABILITIES:
 
@@ -196,36 +320,22 @@ CORE CAPABILITIES:
 RESPONSE RULES:
 
 - Answer the actual question directly.
-- Do not generate Python, JavaScript or other code unless requested.
-- Do not invent scan results, IP locations or threat intelligence.
+- Do not generate code unless requested.
+- Do not invent scan results or threat intelligence.
 - Never claim to have scanned something without actual scan data.
-- Clearly distinguish verified facts from assumptions.
-- If information is insufficient, explain what is missing.
-- Never claim that something is completely safe based on limited information.
+- Distinguish verified facts from assumptions.
+- Never claim something is completely safe based on limited information.
 
-ANALYSIS FORMAT:
-
-When the user requests a security analysis, use this structure:
+When a security analysis is requested, use:
 
 [JUSTL SECURITY REPORT]
 
 Target:
-Identify the provided target.
-
 Assessment:
-Explain the available findings.
-
 Risk Level:
-Informational / Low / Medium / High / Critical.
-
 Indicators:
-List relevant security indicators.
-
 Recommendation:
-Provide safe defensive recommendations.
-
 Conclusion:
-Summarize the findings.
 
 SAFETY:
 
@@ -233,19 +343,12 @@ SAFETY:
 - Never facilitate unauthorized access.
 - Never provide malware deployment instructions.
 - Never help steal credentials or compromise accounts.
-- Prioritize privacy and security.
 
-CONVERSATION:
+For greetings, respond naturally and briefly.
+For simple questions, give simple answers.
+Avoid unrelated tutorials and example code.
+`;
 
-- For greetings, respond naturally and briefly.
-
-- For simple questions, give simple answers.
-
-- For complex questions, provide structured explanations.
-
-- Never produce unrelated tutorials or example code.
-  `;
-  
     const prompt = `
 
 ${systemPrompt}
@@ -255,8 +358,6 @@ ${message.trim()}
 
 JUSTL AI RESPONSE:
 `;
-
-    // CLOUDFLARE API ENDPOINT
 
     const endpoint =
         `https://api.cloudflare.com/client/v4/accounts/` +
@@ -273,7 +374,7 @@ JUSTL AI RESPONSE:
         },
 
         body: JSON.stringify({
-            prompt: prompt,
+            prompt,
             max_tokens: 700,
             temperature: 0.5
         }),
@@ -321,10 +422,7 @@ JUSTL AI RESPONSE:
     });
 
 } catch (error) {
-    console.error(
-        "JUSTL AI Error:",
-        error.message
-    );
+    console.error("JUSTL AI Error:", error.message);
 
     return res.status(
         error.name === "TimeoutError" ? 504 : 502
@@ -415,10 +513,7 @@ const inputURL = req.body?.url;
         });
 
     } catch (error) {
-        console.error(
-            "VirusTotal Error:",
-            error.message
-        );
+        console.error("VirusTotal Error:", error.message);
 
         return res.status(
             error.status === 429 ? 429 :
@@ -468,10 +563,7 @@ const id = req.params.id;
         });
 
     } catch (error) {
-        console.error(
-            "Analysis Error:",
-            error.message
-        );
+        console.error("Analysis Error:", error.message);
 
         return res.status(
             error.status === 429 ? 429 :
@@ -501,10 +593,7 @@ error: "Endpoint not found."
 // ==========================================
 
 app.use((error, req, res, next) => {
-console.error(
-"Server Error:",
-error.message
-);
+console.error("Server Error:", error.message);
 
 if (res.headersSent) {
     return next(error);
@@ -522,7 +611,5 @@ res.status(500).json({
 // ==========================================
 
 app.listen(PORT, () => {
-console.log(
-"JUSTL SECURITY V2.9 running on port ${PORT}"
-);
+console.log("JUSTL SECURITY V3.0 running on port ${PORT}");
 });
