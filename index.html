@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#020805">
-
 <title>JUSTL SECURITY | Cyber Intelligence</title>
 
 <style>
@@ -13,7 +12,7 @@
 :root{
 --green:#00ff70;
 --dark:#020805;
---panel:rgba(3,17,9,.92);
+--panel:rgba(3,17,9,.93);
 --border:#17532d;
 --text:#e5ffe9;
 --muted:#8eae98;
@@ -29,27 +28,24 @@ min-height:100vh;
 overflow-x:hidden;
 }
 
-.background{
+.background,.bg-overlay,.grid{
 position:fixed;
 inset:0;
-z-index:0;
 pointer-events:none;
+}
+
+.background{
+z-index:0;
 background:url("https://raw.githubusercontent.com/arumnasha388-oss/justl-security-v2/main/anonymous-bg.gif") center/cover no-repeat;
 }
 
 .bg-overlay{
-position:fixed;
-inset:0;
 z-index:1;
-pointer-events:none;
-background:linear-gradient(90deg,rgba(0,5,2,.78),rgba(0,8,3,.48),rgba(0,5,2,.78));
+background:linear-gradient(90deg,rgba(0,5,2,.82),rgba(0,8,3,.48),rgba(0,5,2,.82));
 }
 
 .grid{
-position:fixed;
-inset:0;
 z-index:2;
-pointer-events:none;
 background-image:
 linear-gradient(rgba(0,255,100,.045) 1px,transparent 1px),
 linear-gradient(90deg,rgba(0,255,100,.045) 1px,transparent 1px);
@@ -81,7 +77,7 @@ top:0;
 bottom:0;
 width:250px;
 padding:25px 15px;
-background:rgba(2,12,7,.96);
+background:rgba(2,12,7,.97);
 backdrop-filter:blur(15px);
 border-right:1px solid var(--border);
 z-index:1001;
@@ -124,7 +120,7 @@ color:#a7c2ad;
 text-align:left;
 font-size:13px;
 cursor:pointer;
-transition:.25s;
+transition:.2s;
 }
 
 .menu:hover,.menu.active{
@@ -175,18 +171,15 @@ border-radius:7px;
 cursor:pointer;
 }
 
-/* HERO */
+/* CONTENT */
 
 .hero{
-position:relative;
-overflow:hidden;
 padding:35px;
 border:1px solid var(--border);
 border-radius:12px;
 background:rgba(2,20,9,.85);
 backdrop-filter:blur(8px);
 margin-bottom:22px;
-box-shadow:0 0 25px rgba(0,255,100,.08);
 }
 
 .hero h1{
@@ -194,7 +187,6 @@ font-size:30px;
 color:var(--green);
 letter-spacing:2px;
 margin-bottom:12px;
-text-shadow:0 0 15px rgba(0,255,100,.4);
 }
 
 .hero p{
@@ -202,8 +194,6 @@ color:#a3c4ac;
 font-size:13px;
 line-height:1.8;
 }
-
-/* CARDS */
 
 .cards{
 display:grid;
@@ -218,11 +208,10 @@ backdrop-filter:blur(10px);
 border:1px solid var(--border);
 border-radius:10px;
 padding:20px;
-box-shadow:0 0 20px rgba(0,255,100,.04);
 }
 
 .card{
-transition:.25s;
+transition:.2s;
 }
 
 .card:hover{
@@ -249,9 +238,10 @@ color:var(--green);
 margin-bottom:18px;
 }
 
-/* PAGES */
-
-.page{display:none;animation:pageIn .3s ease}
+.page{
+display:none;
+animation:pageIn .3s ease;
+}
 
 .page.active{display:block}
 
@@ -300,13 +290,11 @@ transition:.2s;
 .action:hover{
 background:var(--green);
 box-shadow:0 0 18px rgba(0,255,100,.3);
-transform:translateY(-2px);
 }
 
 .action:disabled{
 opacity:.5;
 cursor:not-allowed;
-transform:none;
 }
 
 /* RESULTS */
@@ -338,8 +326,6 @@ border-radius:5px;
 margin-top:8px;
 cursor:pointer;
 }
-
-/* SCAN REPORT */
 
 .scan-status{
 font-size:25px;
@@ -387,9 +373,11 @@ color:#77a987;
 padding:25px;
 }
 
-.overlay{display:none}
+/* MOBILE MENU OVERLAY */
 
-/* MOBILE */
+.overlay{
+display:none;
+}
 
 @media(max-width:850px){
 
@@ -398,11 +386,13 @@ width:275px;
 height:100dvh;
 transform:translateX(-100%);
 transition:transform .3s ease;
-z-index:1001;
+z-index:1002;
 box-shadow:10px 0 35px rgba(0,0,0,.6);
 }
 
-.sidebar.open{transform:translateX(0)}
+.sidebar.open{
+transform:translateX(0);
+}
 
 .main{
 margin-left:0;
@@ -411,7 +401,11 @@ padding:18px;
 
 .hamburger{display:block}
 
-.top{gap:12px;margin-bottom:22px}
+.top{
+gap:12px;
+margin-bottom:22px;
+}
+
 .top h2{font-size:17px}
 
 .overlay.show{
@@ -419,7 +413,7 @@ display:block;
 position:fixed;
 inset:0;
 background:rgba(0,0,0,.75);
-z-index:1000;
+z-index:1001;
 }
 
 .cards{
@@ -430,7 +424,6 @@ gap:10px;
 .card{padding:15px}
 .hero{padding:25px 20px}
 .hero h1{font-size:23px}
-
 }
 
 @media(max-width:380px){
@@ -453,32 +446,29 @@ transition:none!important;
 <div class="background"></div>
 <div class="bg-overlay"></div>
 <div class="grid"></div>
-<div class="overlay" onclick="toggleMenu()"></div>
 
-<aside class="sidebar">
+<div class="overlay" id="menuOverlay" onclick="closeMenu()"></div>
+
+<aside class="sidebar" id="sidebar">
 
 <div class="logo">JUSTL SECURITY</div>
 <div class="subtitle">CYBER INTELLIGENCE</div>
 
 <div class="label">MAIN MENU</div>
-
 <button class="menu active" onclick="navigate('dashboard',this)">▣ Dashboard</button>
 <button class="menu" onclick="navigate('assistant',this)">◈ AI Assistant</button>
 
 <div class="label">INVESTIGATION</div>
-
 <button class="menu" onclick="navigate('ip',this)">⌁ IP Analyzer</button>
 <button class="menu" onclick="navigate('email',this)">✉ Email Analyzer</button>
 <button class="menu" onclick="navigate('username',this)">◎ Username Search</button>
 <button class="menu" onclick="navigate('domain',this)">⌘ Domain Checker</button>
 
 <div class="label">SECURITY CENTER</div>
-
 <button class="menu" onclick="navigate('scam',this)">⚠ Scam Detection</button>
 <button class="menu" onclick="navigate('evidence',this)">▤ Evidence Storage</button>
 
 <div class="label">SYSTEM</div>
-
 <button class="menu" onclick="navigate('about',this)">ⓘ About System</button>
 
 </aside>
@@ -486,7 +476,7 @@ transition:none!important;
 <main class="main">
 
 <header class="top">
-<button class="hamburger" onclick="toggleMenu()">☰</button>
+<button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Buka menu">☰</button>
 <h2 id="pageTitle">Dashboard</h2>
 <div class="status" id="systemStatus">● CHECKING SYSTEM</div>
 </header>
@@ -531,7 +521,7 @@ Welcome, Administrator.
 <div class="panel">
 <h3>◈ SYSTEM OVERVIEW</h3>
 <p class="result" id="systemOverview">
-JUSTL SECURITY V2.4<br>
+JUSTL SECURITY V2.5<br>
 Backend: CHECKING...<br>
 VirusTotal: CHECKING...
 </p>
@@ -547,7 +537,7 @@ analisis bukti, dan perlindungan komunitas.
 
 </section>
 
-<!-- AI -->
+<!-- AI ASSISTANT -->
 
 <section class="page" id="assistant">
 <div class="panel">
@@ -592,10 +582,9 @@ analisis bukti, dan perlindungan komunitas.
 </div>
 </section>
 
-<!-- DOMAIN -->
+<!-- DOMAIN CHECKER -->
 
 <section class="page" id="domain">
-
 <div class="panel">
 
 <h3>⌘ VIRUSTOTAL DOMAIN SCANNER</h3>
@@ -618,7 +607,6 @@ autocomplete="url"
 <div class="result" id="domainResult" aria-live="polite"></div>
 
 </div>
-
 </section>
 
 <!-- SCAM -->
@@ -640,11 +628,9 @@ autocomplete="url"
 <h3>▤ EVIDENCE STORAGE</h3>
 
 <input id="evidenceTitle" placeholder="Judul laporan">
-
 <textarea id="evidenceBody" rows="5" placeholder="Deskripsi dan bukti laporan..."></textarea>
 
 <button class="action" onclick="saveEvidence()">SAVE REPORT</button>
-
 <p class="result" id="evidenceResult"></p>
 </div>
 
@@ -658,13 +644,12 @@ autocomplete="url"
 <!-- ABOUT -->
 
 <section class="page" id="about">
-
 <div class="panel">
-<h3>JUSTL SECURITY V2.4</h3>
+<h3>JUSTL SECURITY V2.5</h3>
 
 <p class="result">
 SYSTEM NAME: JUSTL SECURITY<br>
-VERSION: 2.4.0<br>
+VERSION: 2.5.0<br>
 PLATFORM: WEB DASHBOARD<br>
 THEME: NEON GREEN × BLACK<br>
 BACKEND: RAILWAY NODE.JS<br>
@@ -673,9 +658,7 @@ PURPOSE: CYBER SECURITY INVESTIGATION
 <br><br>
 Developed for digital safety and community protection.
 </p>
-
 </div>
-
 </section>
 
 <footer class="footer">
@@ -689,45 +672,54 @@ AI-POWERED CYBER INTELLIGENCE
 
 /* CONFIGURATION */
 
-const API_URL = "https://justl-security-v2-production.up.railway.app";
+const API_URL="https://justl-security-v2-production.up.railway.app";
 
-/* MENU */
+/* MOBILE MENU */
 
 function toggleMenu(){
-document.querySelector('.sidebar').classList.toggle('open');
-document.querySelector('.overlay').classList.toggle('show');
+const sidebar=document.getElementById('sidebar');
+const overlay=document.getElementById('menuOverlay');
+
+sidebar.classList.toggle('open');
+overlay.classList.toggle('show');
 }
 
 function closeMenu(){
-document.querySelector('.sidebar').classList.remove('open');
-document.querySelector('.overlay').classList.remove('show');
+document.getElementById('sidebar').classList.remove('open');
+document.getElementById('menuOverlay').classList.remove('show');
 }
 
 /* NAVIGATION */
 
 function navigate(id,button){
 
-document.querySelectorAll('.page').forEach(section=>{
-section.classList.remove('active');
+const target=document.getElementById(id);
+
+if(!target)return;
+
+document.querySelectorAll('.page').forEach(page=>{
+page.classList.remove('active');
 });
 
 document.querySelectorAll('.menu').forEach(menu=>{
 menu.classList.remove('active');
 });
 
-document.getElementById(id).classList.add('active');
+target.classList.add('active');
 button.classList.add('active');
 
-document.getElementById('pageTitle').textContent=button.textContent.trim();
+document.getElementById('pageTitle').textContent=
+button.textContent.trim();
 
 closeMenu();
 
 if(id==='evidence')renderEvidence();
 
 window.scrollTo({top:0,behavior:'smooth'});
+
 }
 
-/* BACKEND CONNECTION */
+/* BACKEND STATUS */
 
 async function checkBackend(){
 
@@ -737,16 +729,22 @@ const overview=document.getElementById('systemOverview');
 try{
 
 const response=await fetch(API_URL+'/health');
+
+if(!response.ok)throw new Error('HTTP '+response.status);
+
 const data=await response.json();
 
-if(!response.ok||!data.success)throw new Error('Backend unavailable');
+if(!data.success)throw new Error('Backend unavailable');
 
 status.textContent='● BACKEND ONLINE';
 
-overview.innerHTML=
-'JUSTL SECURITY V2.4<br>'+
-'Backend: ONLINE<br>'+
-'VirusTotal: '+data.integrations.virustotal.toUpperCase()+'<br>'+
+const integration=
+data.integrations?.virustotal||'unknown';
+
+overview.textContent=
+'JUSTL SECURITY V2.5\n'+
+'Backend: ONLINE\n'+
+'VirusTotal: '+String(integration).toUpperCase()+'\n'+
 'System: OPERATIONAL';
 
 }catch(error){
@@ -754,18 +752,23 @@ overview.innerHTML=
 status.textContent='● BACKEND OFFLINE';
 
 overview.textContent=
-'Backend: OFFLINE. Periksa koneksi Railway.';
+'Backend: OFFLINE\n'+
+'Error: '+error.message;
 
 }
 
 }
 
-/* OTHER PENDING FEATURES */
+/* PLACEHOLDER FEATURES */
 
 function pending(id){
 
-document.getElementById(id).textContent=
+const element=document.getElementById(id);
+
+if(element){
+element.textContent=
 'Fitur ini belum terhubung ke layanan pemeriksaan.';
+}
 
 }
 
@@ -811,7 +814,6 @@ return;
 
 button.disabled=true;
 button.textContent='SCANNING...';
-
 result.textContent='Menghubungkan ke JUSTL SECURITY...';
 
 try{
@@ -832,19 +834,19 @@ if(!submitResponse.ok||!submitted.success){
 throw new Error(submitted.error||'Gagal mengirim URL.');
 }
 
-result.textContent='URL berhasil dikirim. Menunggu analisis VirusTotal...';
+const analysisId=submitted.analysis_id;
 
-/* POLLING ANALYSIS */
+if(!analysisId){
+throw new Error('ID analisis tidak ditemukan dari backend.');
+}
+
+result.textContent=
+'URL berhasil dikirim. Menunggu analisis VirusTotal...';
+
+/* POLL ANALYSIS */
 
 let analysis=null;
 let completed=false;
-
-/*
-Tiga pemeriksaan hasil.
-Bersama satu permintaan submit,
-jumlahnya tetap dalam batas awal
-rate limiter server.js.
-*/
 
 for(let i=0;i<3;i++){
 
@@ -852,7 +854,7 @@ await new Promise(resolve=>setTimeout(resolve,15000));
 
 const response=await fetch(
 API_URL+'/api/virustotal/analysis/'+
-encodeURIComponent(submitted.analysis_id)
+encodeURIComponent(analysisId)
 );
 
 const data=await response.json();
@@ -863,7 +865,7 @@ throw new Error(data.error||'Gagal mengambil hasil analisis.');
 
 analysis=data.analysis;
 
-if(analysis.attributes.status==='completed'){
+if(analysis?.attributes?.status==='completed'){
 completed=true;
 break;
 }
@@ -876,7 +878,7 @@ result.textContent=
 if(!completed){
 
 result.textContent=
-'Analisis belum selesai. Silakan lakukan pemeriksaan kembali beberapa saat lagi.';
+'Analisis belum selesai. Silakan coba lagi beberapa saat kemudian.';
 
 return;
 
@@ -903,17 +905,15 @@ let color='#8eae98';
 if(malicious>0){
 securityStatus='MALICIOUS';
 color='#ff4141';
-}
-else if(suspicious>0){
+}else if(suspicious>0){
 securityStatus='SUSPICIOUS';
 color='#ffcc33';
-}
-else if(harmless>0){
+}else if(harmless>0){
 securityStatus='NO DETECTION';
 color='#00ff70';
 }
 
-/* BUILD REPORT SAFELY */
+/* CREATE REPORT */
 
 result.innerHTML='';
 
@@ -935,12 +935,14 @@ status.style.color=color;
 const description=document.createElement('p');
 description.className='result';
 
+if(malicious>0){
+description.textContent='VirusTotal mendeteksi indikasi berbahaya.';
+}else if(suspicious>0){
+description.textContent='Terdapat indikasi mencurigakan.';
+}else{
 description.textContent=
-malicious>0
-?'VirusTotal mendeteksi indikasi berbahaya.'
-:suspicious>0
-?'Terdapat indikasi mencurigakan.'
-:'Tidak ada deteksi berbahaya yang dilaporkan oleh engine. Ini bukan jaminan keamanan.';
+'Tidak ada deteksi berbahaya yang dilaporkan oleh engine. Ini bukan jaminan keamanan.';
+}
 
 const grid=document.createElement('div');
 grid.className='scan-grid';
@@ -975,9 +977,8 @@ totalText.textContent='TOTAL ANALYSIS ENGINES: '+total;
 
 const note=document.createElement('p');
 note.className='scan-note';
-
 note.textContent=
-'Data bersumber dari VirusTotal. Hasil ini merupakan laporan otomatis dan bukan jaminan bahwa URL aman. URL baru atau belum dikenal dapat memperoleh hasil yang belum lengkap.';
+'Data bersumber dari VirusTotal. Hasil ini bukan jaminan bahwa URL aman. URL baru atau belum dikenal dapat memperoleh hasil yang belum lengkap.';
 
 report.append(
 heading,
@@ -991,9 +992,10 @@ note
 
 result.appendChild(report);
 
-/* UPDATE DOMAIN COUNTER */
+/* UPDATE COUNTER */
 
-const domains=Number(localStorage.getItem('justlDomains')||0)+1;
+const domains=
+Number(localStorage.getItem('justlDomains')||0)+1;
 
 localStorage.setItem('justlDomains',String(domains));
 
@@ -1018,7 +1020,7 @@ function getEvidence(){
 
 try{
 return JSON.parse(localStorage.getItem('justlEvidence')||'[]');
-}catch(e){
+}catch(error){
 return [];
 }
 
@@ -1076,9 +1078,11 @@ const title=document.createElement('strong');
 title.textContent=item.title;
 
 const date=document.createElement('p');
+date.className='result';
 date.textContent=item.date;
 
 const body=document.createElement('p');
+body.className='result';
 body.textContent=item.body;
 
 const del=document.createElement('button');
@@ -1087,4 +1091,83 @@ del.textContent='DELETE';
 
 del.onclick=()=>{
 
-if(confirm('Hapus laporan ini?
+if(confirm('Hapus laporan ini?')){
+
+const updated=getEvidence();
+updated.splice(index,1);
+
+localStorage.setItem(
+'justlEvidence',
+JSON.stringify(updated)
+);
+
+renderEvidence();
+updateStats();
+
+}
+
+};
+
+div.append(title,date,body,del);
+list.appendChild(div);
+
+});
+
+}
+
+/* DASHBOARD COUNTERS */
+
+function updateStats(){
+
+const reports=getEvidence().length;
+
+const domains=Number(
+localStorage.getItem('justlDomains')||0
+);
+
+document.getElementById('totalReports').textContent=
+String(reports).padStart(2,'0');
+
+document.getElementById('totalDomains').textContent=
+String(domains).padStart(2,'0');
+
+}
+
+/* START SYSTEM */
+
+document.addEventListener('DOMContentLoaded',()=>{
+
+checkBackend();
+updateStats();
+
+});
+
+</script>
+
+</body>
+</html>
+
+LANGKAH 2 — Simpan
+
+1. Buka repository GitHub JUSTL SECURITY.
+2. Pilih file "index.html".
+3. Tekan ikon pensil.
+4. Hapus seluruh kode lama.
+5. Paste kode baru di atas.
+6. Tekan Commit changes.
+
+LANGKAH 3 — Tes
+
+Setelah tersimpan, buka website dalam mode Samaran Chrome.
+
+Tes pertama:
+
+- Tekan ☰.
+- Pastikan sidebar terbuka.
+- Tekan Domain Checker.
+- Masukkan "https://example.com".
+- Tekan SCAN URL.
+
+Catatan: AI Assistant, IP Analyzer, Email Analyzer, Username Search, dan Scam Detection masih berupa placeholder. Domain Checker dan Evidence Storage yang sudah memiliki fungsi.
+
+Kalau sudah selesai paste dan commit, beri tahu saya dengan tulisan SUDAH UPDATE. Kita lanjutkan pengujian.
