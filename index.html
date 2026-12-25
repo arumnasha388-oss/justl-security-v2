@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JUSTL SECURITY</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+background:#020604;
+color:#e4ffe9;
+font-family:Arial,sans-serif;
+}
+
+body:before{
+content:"";
+position:fixed;
+inset:0;
+background:
+linear-gradient(rgba(0,255,100,.04) 1px,transparent 1px),
+linear-gradient(90deg,rgba(0,255,100,.04) 1px,transparent 1px);
+background-size:35px 35px;
+pointer-events:none;
+}
+
+.bg{
+position:fixed;
+inset:0;
+background:
+linear-gradient(90deg,#020604 10%,rgba(0,10,5,.85)),
+url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1920");
+background-size:cover;
+background-position:center;
+opacity:.22;
+z-index:-1;
+}
+
+.sidebar{
+position:fixed;
+width:250px;
+height:100vh;
+background:rgba(2,12,7,.95);
+border-right:1px solid #145c30;
+padding:25px 15px;
+overflow:auto;
+}
+
+.logo{
+font-size:23px;
+font-weight:900;
+text-align:center;
+color:#00ff70;
+letter-spacing:2px;
+}
+
+.sub{
+font-size:9px;
+text-align:center;
+letter-spacing:3px;
+color:#78a888;
+margin:8px 0 35px;
+}
+
+.label{
+font-size:10px;
+color:#528765;
+margin:22px 10px 10px;
+}
+
+.menu{
+display:block;
+width:100%;
+background:none;
+border:1px solid transparent;
+color:#a5c1ab;
+padding:13px;
+margin:4px 0;
+text-align:left;
+border-radius:7px;
+cursor:pointer;
+}
+
+.menu:hover,.menu.active{
+background:#0a2917;
+border-color:#176b36;
+color:#00ff70;
+}
+
+.main{
+margin-left:250px;
+padding:30px;
+}
+
+.top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:30px;
+}
+
+.status{
+color:#00ff70;
+border:1px solid #176b36;
+padding:9px 13px;
+border-radius:20px;
+font-size:10px;
+}
+
+.hero{
+background:linear-gradient(110deg,rgba(5,40,20,.95),rgba(2,12,7,.8));
+border:1px solid #176b36;
+border-radius:12px;
+padding:35px;
+margin-bottom:25px;
+}
+
+.hero h1{
+color:#00ff70;
+font-size:32px;
+margin-bottom:12px;
+}
+
+.hero p{
+color:#a0c5aa;
+line-height:1.8;
+font-size:13px;
+}
+
+.cards{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:15px;
+margin-bottom:25px;
+}
+
+.card,.panel{
+background:rgba(3,18,9,.92);
+border:1px solid #164a29;
+border-radius:10px;
+padding:20px;
+}
+
+.card small{
+color:#83a88d;
+font-size:10px;
+}
+
+.card h2{
+color:#00ff70;
+font-size:27px;
+margin-top:12px;
+}
+
+.panel{margin-bottom:20px}
+
+.panel h3{
+color:#00ff70;
+margin-bottom:18px;
+font-size:14px;
+}
+
+.page{display:none}
+.page.active{display:block}
+
+input,textarea{
+width:100%;
+background:#020905;
+border:1px solid #205c34;
+color:white;
+padding:13px;
+border-radius:6px;
+margin:8px 0;
+outline:none;
+}
+
+.action{
+background:#00db61;
+color:#001b09;
+padding:12px 20px;
+border:0;
+border-radius:6px;
+font-weight:bold;
+cursor:pointer;
+margin-top:8px;
+}
+
+.result{
+font-size:12px;
+color:#9cbaa4;
+line-height:1.8;
+margin-top:15px;
+}
+
+.footer{
+text-align:center;
+padding:25px;
+color:#50745b;
+font-size:10px;
+}
+
+@media(max-width:850px){
+.sidebar{
+position:relative;
+width:100%;
+height:auto;
+}
+.main{margin:0;padding:17px}
+.cards{grid-template-columns:repeat(2,1fr)}
+.top{gap:10px}
+}
+</style>
+</head>
+
+<body>
+<div class="bg"></div>
+
+<aside class="sidebar">
+<div class="logo">JUSTL SECURITY</div>
+<div class="sub">CYBER INTELLIGENCE</div>
+
+<div class="label">MAIN MENU</div>
+<button class="menu active" onclick="page('dashboard',this)">▣ Dashboard</button>
+<button class="menu" onclick="page('assistant',this)">◈ AI Assistant</button>
+
+<div class="label">INVESTIGATION</div>
+<button class="menu" onclick="page('ip',this)">⌁ IP Analyzer</button>
+<button class="menu" onclick="page('email',this)">✉ Email Analyzer</button>
+<button class="menu" onclick="page('username',this)">◎ Username Search</button>
+<button class="menu" onclick="page('domain',this)">⌘ Domain Checker</button>
+
+<div class="label">SECURITY CENTER</div>
+<button class="menu" onclick="page('scam',this)">⚠ Scam Detection</button>
+<button class="menu" onclick="page('evidence',this)">▤ Evidence Storage</button>
+</aside>
+
+<main class="main">
+
+<div class="top">
+<h2 id="title">Dashboard</h2>
+<div class="status">● INTERFACE ONLINE</div>
+</div>
+
+<section class="page active" id="dashboard">
+
+<div class="hero">
+<h1>JUSTL SECURITY</h1>
+<p>AI-POWERED CYBER INTELLIGENCE<br>
+Your digital security investigation center.<br>
+Welcome, Administrator.</p>
+</div>
+
+<div class="cards">
+<div class="card"><small>INVESTIGATIONS</small><h2>00</h2></div>
+<div class="card"><small>SCAM REPORTS</small><h2>00</h2></div>
+<div class="card"><small>DOMAINS CHECKED</small><h2>00</h2></div>
+<div class="card"><small>SYSTEM STATUS</small><h2 style="font-size:17px">ACTIVE</h2></div>
+</div>
+
+<div class="panel">
+<h3>◈ SYSTEM OVERVIEW</h3>
+<p class="result">JUSTL SECURITY V2 berhasil dimuat.<br>
+Interface siap untuk konfigurasi backend dan AI.</p>
+</div>
+</section>
+
+<section class="page" id="assistant">
+<div class="panel">
+<h3>AI SECURITY ASSISTANT</h3>
+<textarea id="ai" rows="5" placeholder="Masukkan pertanyaan atau bukti investigasi..."></textarea>
+<button class="action" onclick="show('aiResult','AI backend belum terhubung. Ini masih antarmuka.')">ANALYZE</button>
+<p class="result" id="aiResult"></p>
+</div>
+</section>
+
+<section class="page" id="ip">
+<div class="panel">
+<h3>IP ADDRESS ANALYZER</h3>
+<input placeholder="Masukkan IP Address">
+<button class="action" onclick="show('ipResult','Fitur menunggu integrasi layanan analisis IP.')">ANALYZE IP</button>
+<p class="result" id="ipResult"></p>
+</div>
+</section>
+
+<section class="page" id="email">
+<div class="panel">
+<h3>EMAIL ANALYZER</h3>
+<input placeholder="Masukkan email">
+<button class="action" onclick="show('emailResult','Fitur menunggu integrasi pemeriksaan email.')">CHECK EMAIL</button>
+<p class="result" id="emailResult"></p>
+</div>
+</section>
+
+<section class="page" id="username">
+<div class="panel">
+<h3>USERNAME INVESTIGATION</h3>
+<input placeholder="Masukkan username publik">
+<button class="action" onclick="show('userResult','Fitur menunggu integrasi pencarian sumber publik.')">SEARCH</button>
+<p class="result" id="userResult"></p>
+</div>
+</section>
+
+<section class="page" id="domain">
+<div class="panel">
+<h3>DOMAIN CHECKER</h3>
+<input placeholder="Masukkan domain">
+<button class="action" onclick="show('domainResult','Fitur menunggu integrasi pemeriksaan domain.')">CHECK DOMAIN</button>
+<p class="result" id="domainResult"></p>
+</div>
+</section>
+
+<section class="page" id="scam">
+<div class="panel">
+<h3>SCAM DETECTION</h3>
+<textarea rows="5" placeholder="Masukkan pesan atau bukti scam..."></textarea>
+<button class="action" onclick="show('scamResult','Mesin deteksi belum terhubung.')">SCAN EVIDENCE</button>
+<p class="result" id="scamResult"></p>
+</div>
+</section>
+
+<section class="page" id="evidence">
+<div class="panel">
+<h3>EVIDENCE STORAGE</h3>
+<input id="evTitle" placeholder="Judul laporan">
+<textarea id="evBody" rows="5" placeholder="Deskripsi bukti"></textarea>
+<button class="action" onclick="save()">SAVE REPORT</button>
+<p class="result" id="evResult"></p>
+</div>
+</section>
+
+<div class="footer">JUSTL SECURITY © 2026 | CYBER INTELLIGENCE</div>
+</main>
+
+<script>
+function page(id,btn){
+document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+document.querySelectorAll('.menu').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+btn.classList.add('active');
+document.getElementById('title').textContent=btn.textContent.trim();
+}
+
+function show(id,msg){
+document.getElementById(id).textContent=msg;
+}
+
+function save(){
+let title=document.getElementById('evTitle').value.trim();
+let body=document.getElementById('evBody').value.trim();
+
+if(!title||!body){
+alert('Lengkapi laporan terlebih dahulu');
+return;
+}
+
+let data=JSON.parse(localStorage.getItem('justlEvidence')||'[]');
+data.push({title,body,date:new Date().toISOString()});
+localStorage.setItem('justlEvidence',JSON.stringify(data));
+
+show('evResult','Laporan berhasil disimpan di browser perangkat ini.');
+}
+</script>
+
+</body>
+</html>
