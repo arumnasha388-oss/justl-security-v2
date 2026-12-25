@@ -4,6 +4,8 @@ const cors = require("cors");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// CONFIGURATION
+
 const FRONTEND_ORIGIN = "https://arumnasha388-oss.github.io";
 
 const VIRUSTOTAL_API_KEY = process.env.VIRUSTOTAL_API_KEY;
@@ -11,8 +13,9 @@ const VIRUSTOTAL_API_KEY = process.env.VIRUSTOTAL_API_KEY;
 const CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const CLOUDFLARE_API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 
-// MODEL CLOUDFLARE AI
 const AI_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
+
+// SERVER SETTINGS
 
 app.set("trust proxy", 1);
 
@@ -60,17 +63,22 @@ const aiRateLimit = createRateLimiter(8);
 
 async function virusTotalRequest(url, options = {}) {
 if (!VIRUSTOTAL_API_KEY) {
-const error = new Error("VirusTotal API key belum dikonfigurasi.");
-error.status = 503;
-throw error;
+const error = new Error(
+"VirusTotal API key belum dikonfigurasi."
+);
+
+    error.status = 503;
+    throw error;
 }
 
 const response = await fetch(url, {
     ...options,
+
     headers: {
         "x-apikey": VIRUSTOTAL_API_KEY,
         ...(options.headers || {})
     },
+
     signal: AbortSignal.timeout(20000)
 });
 
@@ -95,7 +103,7 @@ app.get("/health", (req, res) => {
 res.json({
 success: true,
 system: "JUSTL SECURITY",
-version: "2.7",
+version: "2.8",
 backend: "online",
 
     integrations: {
@@ -164,10 +172,13 @@ User question:
 ${message.trim()}
 `;
 
+    // IMPORTANT:
+    // Jangan gunakan encodeURIComponent pada AI_MODEL.
+    // Garis miring pada nama model harus tetap menjadi "/".
+
     const endpoint =
         `https://api.cloudflare.com/client/v4/accounts/` +
-        `${CLOUDFLARE_ACCOUNT_ID}/ai/run/` +
-        encodeURIComponent(AI_MODEL);
+        `${CLOUDFLARE_ACCOUNT_ID}/ai/run/${AI_MODEL}`;
 
     console.log("JUSTL AI: Menghubungi Cloudflare...");
 
@@ -180,7 +191,7 @@ ${message.trim()}
         },
 
         body: JSON.stringify({
-            prompt,
+            prompt: prompt,
             max_tokens: 700,
             temperature: 0.5
         }),
@@ -193,7 +204,7 @@ ${message.trim()}
     if (!response.ok || !data.success) {
         const cloudflareErrors = Array.isArray(data.errors)
             ? data.errors.map(item => item.message).join("; ")
-            : "Tidak ada detail error dari Cloudflare.";
+            : "Unknown Cloudflare error";
 
         console.error(
             "Cloudflare AI Error:",
@@ -209,8 +220,13 @@ ${message.trim()}
 
     const answer = data.result?.response;
 
-    if (typeof answer !== "string" || !answer.trim()) {
-        console.error("Cloudflare AI tidak mengembalikan jawaban.");
+    if (
+        typeof answer !== "string" ||
+        !answer.trim()
+    ) {
+        console.error(
+            "Cloudflare AI tidak memberikan jawaban."
+        );
 
         return res.status(502).json({
             success: false,
@@ -227,15 +243,19 @@ ${message.trim()}
     });
 
 } catch (error) {
-    console.error("AI Assistant Error:", error.message);
+    console.error(
+        "AI Assistant Error:",
+        error.message
+    );
 
-    const status = error.name === "TimeoutError" ? 504 : 502;
+    const status =
+        error.name === "TimeoutError" ? 504 : 502;
 
     return res.status(status).json({
         success: false,
         error: error.name === "TimeoutError"
             ? "Koneksi ke Cloudflare AI mengalami timeout."
-            : "Gagal menghubungi Cloudflare AI. Periksa koneksi server."
+            : "Gagal menghubungi Cloudflare AI. Periksa konfigurasi server."
     });
 }
 
@@ -243,85 +263,95 @@ ${message.trim()}
 
 // VIRUSTOTAL URL SCAN
 
-app.post("/api/virustotal/url", scanRateLimit, async (req, res) => {
+app.post(
+"/api/virustotal/url",
+scanRateLimit,
+async (req, res) => {
 try {
 const inputURL = req.body?.url;
 
-    if (
-        typeof inputURL !== "string" ||
-        inputURL.length > 2048
-    ) {
-        return res.status(400).json({
-            success: false,
-            error: "Invalid URL."
-        });
-    }
-
-    let parsed;
-
-    try {
-        parsed = new URL(inputURL);
-    } catch {
-        return res.status(400).json({
-            success: false,
-            error: "Invalid URL format."
-        });
-    }
-
-    if (
-        !["http:", "https:"].includes(parsed.protocol) ||
-        parsed.username ||
-        parsed.password
-    ) {
-        return res.status(400).json({
-            success: false,
-            error: "Only HTTP/HTTPS URLs are accepted."
-        });
-    }
-
-    const body = new URLSearchParams();
-    body.set("url", parsed.href);
-
-    const data = await virusTotalRequest(
-        "https://www.virustotal.com/api/v3/urls",
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/x-www-form-urlencoded"
-            },
-            body
+        if (
+            typeof inputURL !== "string" ||
+            inputURL.length > 2048
+        ) {
+            return res.status(400).json({
+                success: false,
+                error: "Invalid URL."
+            });
         }
-    );
 
-    const analysisId = data?.data?.id;
+        let parsed;
 
-    if (!analysisId) {
-        return res.status(502).json({
+        try {
+            parsed = new URL(inputURL);
+        } catch {
+            return res.status(400).json({
+                success: false,
+                error: "Invalid URL format."
+            });
+        }
+
+        if (
+            !["http:", "https:"].includes(parsed.protocol) ||
+            parsed.username ||
+            parsed.password
+        ) {
+            return res.status(400).json({
+                success: false,
+                error: "Only HTTP/HTTPS URLs are accepted."
+            });
+        }
+
+        const body = new URLSearchParams();
+        body.set("url", parsed.href);
+
+        const data = await virusTotalRequest(
+            "https://www.virustotal.com/api/v3/urls",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type":
+                        "application/x-www-form-urlencoded"
+                },
+
+                body
+            }
+        );
+
+        const analysisId = data?.data?.id;
+
+        if (!analysisId) {
+            return res.status(502).json({
+                success: false,
+                error: "Analysis ID not returned."
+            });
+        }
+
+        return res.json({
+            success: true,
+            message: "URL submitted successfully.",
+            analysis_id: analysisId,
+            status: data?.data?.attributes?.status || "queued"
+        });
+
+    } catch (error) {
+        console.error(
+            "VirusTotal Error:",
+            error.message
+        );
+
+        return res.status(
+            error.status === 429 ? 429 :
+            error.status === 503 ? 503 : 502
+        ).json({
             success: false,
-            error: "Analysis ID not returned."
+            error: error.message
         });
     }
-
-    return res.json({
-        success: true,
-        message: "URL submitted successfully.",
-        analysis_id: analysisId,
-        status: data?.data?.attributes?.status || "queued"
-    });
-
-} catch (error) {
-    console.error("VirusTotal Error:", error.message);
-
-    return res.status(
-        error.status === 429 ? 429 :
-        error.status === 503 ? 503 : 502
-    ).json({
-        success: false,
-        error: error.message
-    });
 }
 
-});
+);
 
 // GET VIRUSTOTAL ANALYSIS
 
@@ -357,7 +387,10 @@ const id = req.params.id;
         });
 
     } catch (error) {
-        console.error("Analysis Error:", error.message);
+        console.error(
+            "Analysis Error:",
+            error.message
+        );
 
         return res.status(
             error.status === 429 ? 429 :
@@ -383,7 +416,10 @@ error: "Endpoint not found."
 // GLOBAL ERROR HANDLER
 
 app.use((error, req, res, next) => {
-console.error("Server Error:", error.message);
+console.error(
+"Server Error:",
+error.message
+);
 
 if (res.headersSent) {
     return next(error);
@@ -399,5 +435,7 @@ res.status(500).json({
 // START SERVER
 
 app.listen(PORT, () => {
-console.log("JUSTL SECURITY V2.7 running on port ${PORT}");
+console.log(
+"JUSTL SECURITY V2.8 running on port ${PORT}"
+);
 });
