@@ -5,6 +5,7 @@ const $ = id => document.getElementById(id);
 function showResult(id, message) {
     const box = $(id);
     if (!box) return;
+
     box.textContent = message;
     box.classList.add("show");
 }
@@ -12,6 +13,7 @@ function showResult(id, message) {
 function setLoading(id, loading, normalText) {
     const button = $(id);
     if (!button) return;
+
     button.disabled = loading;
     button.textContent = loading ? "PROCESSING..." : normalText;
 }
@@ -25,17 +27,24 @@ const overlay = $("overlay");
 const hamburger = $("hamburger");
 
 function toggleMenu() {
+    if (!sidebar || !overlay) return;
+
     sidebar.classList.toggle("open");
     overlay.classList.toggle("show");
 }
 
 function closeMenu() {
-    sidebar.classList.remove("open");
-    overlay.classList.remove("show");
+    if (sidebar) sidebar.classList.remove("open");
+    if (overlay) overlay.classList.remove("show");
 }
 
-hamburger.addEventListener("click", toggleMenu);
-overlay.addEventListener("click", closeMenu);
+if (hamburger) {
+    hamburger.addEventListener("click", toggleMenu);
+}
+
+if (overlay) {
+    overlay.addEventListener("click", closeMenu);
+}
 
 document.addEventListener("keydown", event => {
     if (event.key === "Escape") closeMenu();
@@ -72,20 +81,40 @@ document.querySelectorAll(".nav-item").forEach(button => {
 async function checkBackend() {
     try {
         const response = await fetch(API_URL + "/health");
-        if (!response.ok) throw new Error("Backend error");
+
+        if (!response.ok) {
+            throw new Error("Backend error");
+        }
 
         const data = await response.json();
 
-        $("backendStatus").textContent = "Backend: ONLINE";
-        $("systemStatus").textContent = "ACTIVE";
-        $("virusTotalStatus").textContent =
-            data.integrations?.virustotal === "configured"
-                ? "VirusTotal: CONFIGURED"
-                : "VirusTotal: NOT CONNECTED";
+        if ($("backendStatus")) {
+            $("backendStatus").textContent = "Backend: ONLINE";
+        }
+
+        if ($("systemStatus")) {
+            $("systemStatus").textContent = "ACTIVE";
+        }
+
+        if ($("virusTotalStatus")) {
+            $("virusTotalStatus").textContent =
+                data.integrations?.virustotal === "configured"
+                    ? "VirusTotal: CONFIGURED"
+                    : "VirusTotal: NOT CONNECTED";
+        }
+
     } catch (error) {
-        $("backendStatus").textContent = "Backend: OFFLINE";
-        $("systemStatus").textContent = "OFFLINE";
-        $("virusTotalStatus").textContent = "VirusTotal: UNKNOWN";
+        if ($("backendStatus")) {
+            $("backendStatus").textContent = "Backend: OFFLINE";
+        }
+
+        if ($("systemStatus")) {
+            $("systemStatus").textContent = "OFFLINE";
+        }
+
+        if ($("virusTotalStatus")) {
+            $("virusTotalStatus").textContent = "VirusTotal: UNKNOWN";
+        }
     }
 }
 
@@ -100,187 +129,249 @@ let domainCount = 0;
 let scamCount = 0;
 
 function updateCounters() {
-    $("investigationCount").textContent =
-        String(investigationCount).padStart(2, "0");
+    if ($("investigationCount")) {
+        $("investigationCount").textContent =
+            String(investigationCount).padStart(2, "0");
+    }
 
-    $("domainCount").textContent =
-        String(domainCount).padStart(2, "0");
+    if ($("domainCount")) {
+        $("domainCount").textContent =
+            String(domainCount).padStart(2, "0");
+    }
 
-    $("scamCount").textContent =
-        String(scamCount).padStart(2, "0");
+    if ($("scamCount")) {
+        $("scamCount").textContent =
+            String(scamCount).padStart(2, "0");
+    }
 }
 
 // ==============================
 // AI ASSISTANT
 // ==============================
 
-$("assistantButton").addEventListener("click", () => {
-    const input = $("assistantInput").value.trim();
+if ($("assistantButton")) {
+    $("assistantButton").addEventListener("click", () => {
+        const input = $("assistantInput")?.value.trim();
 
-    if (!input) {
-        showResult("assistantResult", "Masukkan pertanyaan terlebih dahulu.");
-        return;
-    }
+        if (!input) {
+            showResult(
+                "assistantResult",
+                "Masukkan pertanyaan terlebih dahulu."
+            );
+            return;
+        }
 
-    showResult(
-        "assistantResult",
-        "Analisis otomatis AI belum terhubung. Teks berhasil diterima, tetapi hasil analisis belum tersedia."
-    );
+        showResult(
+            "assistantResult",
+            "Analisis otomatis AI belum terhubung. Teks berhasil diterima, tetapi hasil analisis belum tersedia."
+        );
 
-    investigationCount++;
-    updateCounters();
-});
+        investigationCount++;
+        updateCounters();
+    });
+}
 
 // ==============================
 // IP ANALYZER
 // ==============================
 
-$("ipButton").addEventListener("click", async () => {
-    const ip = $("ipInput").value.trim();
+if ($("ipButton")) {
+    $("ipButton").addEventListener("click", () => {
+        const ip = $("ipInput")?.value.trim();
 
-    if (!ip) {
-        showResult("ipResult", "Masukkan alamat IP terlebih dahulu.");
-        return;
-    }
+        if (!ip) {
+            showResult("ipResult", "Masukkan alamat IP terlebih dahulu.");
+            return;
+        }
 
-    const validIP = /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/;
+        const validIP =
+            /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/;
 
-    if (!validIP.test(ip)) {
-        showResult("ipResult", "Format IPv4 tidak valid.");
-        return;
-    }
+        if (!validIP.test(ip)) {
+            showResult("ipResult", "Format IPv4 tidak valid.");
+            return;
+        }
 
-    showResult(
-        "ipResult",
-        "Alamat IP valid secara format. Data lokasi dan reputasi belum terhubung ke layanan pemeriksaan."
-    );
+        showResult(
+            "ipResult",
+            "Alamat IP valid secara format. Data lokasi dan reputasi belum terhubung ke layanan pemeriksaan."
+        );
 
-    investigationCount++;
-    updateCounters();
-});
+        investigationCount++;
+        updateCounters();
+    });
+}
 
 // ==============================
 // EMAIL ANALYZER
 // ==============================
 
-$("emailButton").addEventListener("click", () => {
-    const email = $("emailInput").value.trim();
+if ($("emailButton")) {
+    $("emailButton").addEventListener("click", () => {
+        const email = $("emailInput")?.value.trim();
 
-    if (!email) {
-        showResult("emailResult", "Masukkan alamat email.");
-        return;
-    }
+        if (!email) {
+            showResult("emailResult", "Masukkan alamat email.");
+            return;
+        }
 
-    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    showResult(
-        "emailResult",
-        validEmail.test(email)
-            ? "Format email valid. Reputasi dan keamanan email belum diperiksa."
-            : "Format email tidak valid."
-    );
+        showResult(
+            "emailResult",
+            validEmail.test(email)
+                ? "Format email valid. Reputasi dan keamanan email belum diperiksa."
+                : "Format email tidak valid."
+        );
 
-    investigationCount++;
-    updateCounters();
-});
+        investigationCount++;
+        updateCounters();
+    });
+}
 
 // ==============================
 // USERNAME SEARCH
 // ==============================
 
-$("usernameButton").addEventListener("click", () => {
-    const username = $("usernameInput").value.trim();
+if ($("usernameButton")) {
+    $("usernameButton").addEventListener("click", () => {
+        const username = $("usernameInput")?.value.trim();
 
-    if (!username) {
-        showResult("usernameResult", "Masukkan username.");
-        return;
-    }
+        if (!username) {
+            showResult("usernameResult", "Masukkan username.");
+            return;
+        }
 
-    showResult(
-        "usernameResult",
-        "Username diterima: " + username +
-        "\nPencarian lintas platform belum terhubung ke sumber data."
-    );
+        showResult(
+            "usernameResult",
+            "Username diterima: " + username +
+            "\nPencarian lintas platform belum terhubung ke sumber data."
+        );
 
-    investigationCount++;
-    updateCounters();
-});
+        investigationCount++;
+        updateCounters();
+    });
+}
 
 // ==============================
 // VIRUSTOTAL SCANNER
 // ==============================
 
-$("scanButton").addEventListener("click", scanDomain);
+if ($("scanButton")) {
+    $("scanButton").addEventListener("click", scanDomain);
+}
 
 async function scanDomain() {
-    const url = $("domainInput").value.trim();
+    const url = $("domainInput")?.value.trim();
 
     if (!url) {
         showResult("domainResult", "Masukkan URL terlebih dahulu.");
         return;
     }
 
+    let parsedURL;
+
     try {
-        new URL(url);
-    } catch {
-        showResult("domainResult", "Format URL tidak valid.");
+        parsedURL = new URL(url);
+
+        if (
+            parsedURL.protocol !== "http:" &&
+            parsedURL.protocol !== "https:"
+        ) {
+            throw new Error("Protokol URL tidak didukung.");
+        }
+
+    } catch (error) {
+        showResult(
+            "domainResult",
+            error.message === "Protokol URL tidak didukung."
+                ? error.message
+                : "Format URL tidak valid. Gunakan https:// atau http://."
+        );
         return;
     }
 
     setLoading("scanButton", true, "🔍 SCAN URL");
-    showResult("domainResult", "Mengirim URL ke VirusTotal...");
+
+    showResult(
+        "domainResult",
+        "Mengirim URL ke VirusTotal..."
+    );
 
     try {
-        const response = await fetch(API_URL + "/api/virustotal/url", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ url })
-        });
+        // KIRIM URL KE BACKEND
+
+        const response = await fetch(
+            API_URL + "/api/virustotal/url",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ url })
+            }
+        );
 
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-            throw new Error(data.message || "Gagal mengirim URL.");
+            throw new Error(
+                data.message ||
+                data.error ||
+                "Gagal mengirim URL ke VirusTotal."
+            );
         }
 
-        const analysisId = data.analysis?.id;
+        // PERBAIKAN: BACKEND MENGIRIM analysis_id
+
+        const analysisId = data.analysis_id;
 
         if (!analysisId) {
-            throw new Error("ID analisis tidak ditemukan.");
+            throw new Error(
+                "ID analisis tidak ditemukan dari backend."
+            );
         }
 
         showResult(
             "domainResult",
-            "URL berhasil dikirim.\nMenunggu hasil analisis VirusTotal..."
+            "URL berhasil dikirim.\n" +
+            "ID analisis: " + analysisId +
+            "\nMenunggu hasil VirusTotal..."
         );
 
         let completed = false;
+
+        // PERIKSA HASIL ANALISIS
 
         for (let attempt = 0; attempt < 12; attempt++) {
             await new Promise(resolve => setTimeout(resolve, 5000));
 
             const resultResponse = await fetch(
-                API_URL + "/api/virustotal/analysis/" +
+                API_URL +
+                "/api/virustotal/analysis/" +
                 encodeURIComponent(analysisId)
             );
 
             const resultData = await resultResponse.json();
 
             if (!resultResponse.ok || !resultData.success) {
-                throw new Error("Gagal mengambil hasil analisis.");
+                throw new Error(
+                    resultData.message ||
+                    resultData.error ||
+                    "Gagal mengambil hasil analisis."
+                );
             }
 
-            const attributes = resultData.analysis?.attributes;
+            const attributes =
+                resultData.analysis?.attributes;
 
             if (attributes?.status === "completed") {
                 const stats = attributes.stats || {};
 
                 showResult(
                     "domainResult",
-                    "ANALISIS SELESAI\n\n" +
-                    "URL: " + url + "\n" +
+                    "ANALISIS VIRUSTOTAL SELESAI\n\n" +
+                    "URL: " + url + "\n\n" +
                     "Malicious: " + (stats.malicious ?? 0) + "\n" +
                     "Suspicious: " + (stats.suspicious ?? 0) + "\n" +
                     "Harmless: " + (stats.harmless ?? 0) + "\n" +
@@ -288,9 +379,12 @@ async function scanDomain() {
                 );
 
                 completed = true;
+
                 domainCount++;
                 investigationCount++;
+
                 updateCounters();
+
                 break;
             }
         }
@@ -298,14 +392,23 @@ async function scanDomain() {
         if (!completed) {
             showResult(
                 "domainResult",
-                "Analisis masih diproses. Silakan coba periksa kembali beberapa saat lagi."
+                "Analisis masih diproses oleh VirusTotal.\n\n" +
+                "Silakan tunggu beberapa saat sebelum memeriksa kembali."
             );
         }
 
     } catch (error) {
-        showResult("domainResult", "ERROR: " + error.message);
+        showResult(
+            "domainResult",
+            "ERROR: " + error.message
+        );
+
     } finally {
-        setLoading("scanButton", false, "🔍 SCAN URL");
+        setLoading(
+            "scanButton",
+            false,
+            "🔍 SCAN URL"
+        );
     }
 }
 
@@ -313,23 +416,31 @@ async function scanDomain() {
 // SCAM DETECTION
 // ==============================
 
-$("scamButton").addEventListener("click", () => {
-    const evidence = $("scamInput").value.trim();
+if ($("scamButton")) {
+    $("scamButton").addEventListener("click", () => {
+        const evidence = $("scamInput")?.value.trim();
 
-    if (!evidence) {
-        showResult("scamResult", "Masukkan teks atau bukti terlebih dahulu.");
-        return;
-    }
+        if (!evidence) {
+            showResult(
+                "scamResult",
+                "Masukkan teks atau bukti terlebih dahulu."
+            );
+            return;
+        }
 
-    showResult(
-        "scamResult",
-        "Bukti berhasil diterima.\nPemeriksaan otomatis belum terhubung. Jangan menganggap teks ini sebagai hasil deteksi scam."
-    );
+        showResult(
+            "scamResult",
+            "Bukti berhasil diterima.\n" +
+            "Pemeriksaan otomatis belum terhubung. " +
+            "Jangan menganggap teks ini sebagai hasil deteksi scam."
+        );
 
-    scamCount++;
-    investigationCount++;
-    updateCounters();
-});
+        scamCount++;
+        investigationCount++;
+
+        updateCounters();
+    });
+}
 
 // ==============================
 // EVIDENCE STORAGE
@@ -337,15 +448,18 @@ $("scamButton").addEventListener("click", () => {
 
 function getEvidence() {
     try {
-        return JSON.parse(localStorage.getItem("justlEvidence") || "[]");
+        return JSON.parse(
+            localStorage.getItem("justlEvidence") || "[]"
+        );
+
     } catch {
         return [];
     }
 }
 
 function saveEvidence() {
-    const title = $("evidenceTitle").value.trim();
-    const content = $("evidenceContent").value.trim();
+    const title = $("evidenceTitle")?.value.trim();
+    const content = $("evidenceContent")?.value.trim();
 
     if (!title || !content) {
         alert("Isi judul dan laporan terlebih dahulu.");
@@ -361,24 +475,37 @@ function saveEvidence() {
         date: new Date().toLocaleString("id-ID")
     });
 
-    localStorage.setItem("justlEvidence", JSON.stringify(reports));
+    localStorage.setItem(
+        "justlEvidence",
+        JSON.stringify(reports)
+    );
 
     $("evidenceTitle").value = "";
     $("evidenceContent").value = "";
 
     renderEvidence();
+
     alert("Laporan berhasil disimpan.");
 }
 
 function deleteEvidence(id) {
-    const reports = getEvidence().filter(report => report.id !== id);
+    const reports = getEvidence().filter(
+        report => report.id !== id
+    );
 
-    localStorage.setItem("justlEvidence", JSON.stringify(reports));
+    localStorage.setItem(
+        "justlEvidence",
+        JSON.stringify(reports)
+    );
+
     renderEvidence();
 }
 
 function renderEvidence() {
     const container = $("evidenceList");
+
+    if (!container) return;
+
     const reports = getEvidence();
 
     container.replaceChildren();
@@ -403,16 +530,32 @@ function renderEvidence() {
 
         const remove = document.createElement("button");
         remove.textContent = "HAPUS";
+
         remove.addEventListener("click", () => {
             deleteEvidence(report.id);
         });
 
-        item.append(title, date, content, remove);
+        item.append(
+            title,
+            date,
+            content,
+            remove
+        );
+
         container.appendChild(item);
     });
 }
 
-$("saveEvidenceButton").addEventListener("click", saveEvidence);
+if ($("saveEvidenceButton")) {
+    $("saveEvidenceButton").addEventListener(
+        "click",
+        saveEvidence
+    );
+}
+
+// ==============================
+// INITIALIZATION
+// ==============================
 
 renderEvidence();
 updateCounters();
