@@ -9,6 +9,10 @@ const VIRUSTOTAL_API_KEY = process.env.VIRUSTOTAL_API_KEY;
 
 app.set("trust proxy", 1);
 
+// ==============================
+// CORS CONFIGURATION
+// ==============================
+
 app.use(cors({
     origin: FRONTEND_ORIGIN,
     methods: ["GET", "POST", "OPTIONS"],
@@ -17,32 +21,54 @@ app.use(cors({
 
 app.use(express.json({ limit: "10kb" }));
 
+// ==============================
 // RATE LIMITER
+// ==============================
+
 const requests = new Map();
 
-function rateLimit(req, res, next) {
-    const now = Date.now();
-    const key = req.ip;
-    const windowMs = 60000;
+function createRateLimiter(maxRequests) {
+    return (req, res, next) => {
+        const now = Date.now();
+        const key = req.ip;
+        const windowMs = 60000;
 
-    const recent = (requests.get(key) || [])
-        .filter(time => now - time < windowMs);
+        const recent = (requests.get(key) || [])
+            .filter(time => now - time < windowMs);
 
-    if (recent.length >= 4) {
-        return res.status(429).json({
-            success: false,
-            error: "Rate limit exceeded. Try again later."
-        });
-    }
+        if (recent.length >= maxRequests) {
+            return res.status(429).json({
+                success: false,
+                error: "Rate limit exceeded. Try again later."
+            });
+        }
 
-    recent.push(now);
-    requests.set(key, recent);
+        recent.push(now);
+        requests.set(key, recent);
 
-    next();
+        next();
+    };
 }
 
+// POST: maksimal 4 permintaan per menit
+const scanRateLimit = createRateLimiter(4);
+
+// GET: maksimal 15 permintaan per menit
+const analysisRateLimit = createRateLimiter(15);
+
+// ==============================
 // VIRUSTOTAL REQUEST HELPER
+// ==============================
+
 async function virusTotalRequest(url, options = {}) {
+    if (!VIRUSTOTAL_API_KEY) {
+        const error = new Error(
+            "VirusTotal API key is not configured."
+        );
+        error.status = 503;
+        throw error;
+    }
+
     const response = await fetch(url, {
         ...options,
         headers: {
@@ -57,7 +83,9 @@ async function virusTotalRequest(url, options = {}) {
     try {
         data = await response.json();
     } catch {
-        throw new Error("Invalid response from VirusTotal.");
+        throw new Error(
+            "Invalid response from VirusTotal."
+        );
     }
 
     if (!response.ok) {
@@ -68,7 +96,8 @@ async function virusTotalRequest(url, options = {}) {
         );
 
         const error = new Error(
-            data?.error?.message || "VirusTotal request failed."
+            data?.error?.message ||
+            "VirusTotal request failed."
         );
 
         error.status = response.status;
@@ -78,26 +107,34 @@ async function virusTotalRequest(url, options = {}) {
     return data;
 }
 
+// ==============================
 // HEALTH CHECK
+// ==============================
+
 app.get("/health", (req, res) => {
     res.json({
         success: true,
         system: "JUSTL SECURITY",
-        version: "2.4",
+        version: "2.5",
         backend: "online",
+
         integrations: {
             virustotal: VIRUSTOTAL_API_KEY
                 ? "configured"
                 : "not_connected"
         },
+
         timestamp: new Date().toISOString()
     });
 });
 
+// ==============================
 // VIRUSTOTAL URL SCAN
+// ==============================
+
 app.post(
     "/api/virustotal/url",
-    rateLimit,
+    scanRateLimit,
     async (req, res) => {
         try {
             if (!VIRUSTOTAL_API_KEY) {
@@ -107,9 +144,11 @@ app.post(
                 });
             }
 
+            const inputURL = req.body?.url;
+
             if (
-                typeof req.body?.url !== "string" ||
-                req.body.url.length > 2048
+                typeof inputURL !== "string" ||
+                inputURL.length > 2048
             ) {
                 return res.status(400).json({
                     success: false,
@@ -120,7 +159,7 @@ app.post(
             let parsed;
 
             try {
-                parsed = new URL(req.body.url);
+                parsed = new URL(inputURL);
             } catch {
                 return res.status(400).json({
                     success: false,
@@ -139,22 +178,25 @@ app.post(
                 });
             }
 
+            // Submit URL to VirusTotal
             const body = new URLSearchParams();
+
             body.set("url", parsed.href);
 
             const data = await virusTotalRequest(
                 "https://www.virustotal.com/api/v3/urls",
                 {
                     method: "POST",
+
                     headers: {
                         "Content-Type":
                             "application/x-www-form-urlencoded"
                     },
+
                     body
                 }
             );
 
-            // Validate VirusTotal response
             const analysisId = data?.data?.id;
 
             if (
@@ -162,7 +204,7 @@ app.post(
                 !analysisId
             ) {
                 console.error(
-                    "VirusTotal returned an unexpected submission response."
+                    "VirusTotal did not return an analysis ID."
                 );
 
                 return res.status(502).json({
@@ -171,15 +213,16 @@ app.post(
                 });
             }
 
-            // Submission response may not contain attributes.
-            const analysisStatus =
+            const status =
                 data?.data?.attributes?.status || "queued";
 
+            // IMPORTANT:
+            // Format ini harus cocok dengan script.js
             return res.json({
                 success: true,
                 message: "URL submitted successfully.",
                 analysis_id: analysisId,
-                status: analysisStatus
+                status: status
             });
 
         } catch (error) {
@@ -189,7 +232,8 @@ app.post(
             );
 
             return res.status(
-                error.status === 429 ? 429 : 502
+                error.status === 429 ? 429 :
+                error.status === 503 ? 503 : 502
             ).json({
                 success: false,
                 error: error.message
@@ -198,10 +242,13 @@ app.post(
     }
 );
 
+// ==============================
 // GET VIRUSTOTAL ANALYSIS
+// ==============================
+
 app.get(
     "/api/virustotal/analysis/:id",
-    rateLimit,
+    analysisRateLimit,
     async (req, res) => {
         try {
             if (!VIRUSTOTAL_API_KEY) {
@@ -213,7 +260,10 @@ app.get(
 
             const id = req.params.id;
 
-            if (!/^[A-Za-z0-9_-]{1,150}$/.test(id)) {
+            if (
+                typeof id !== "string" ||
+                !/^[A-Za-z0-9_-]{1,150}$/.test(id)
+            ) {
                 return res.status(400).json({
                     success: false,
                     error: "Invalid analysis ID."
@@ -244,7 +294,8 @@ app.get(
             );
 
             return res.status(
-                error.status === 429 ? 429 : 502
+                error.status === 429 ? 429 :
+                error.status === 503 ? 503 : 502
             ).json({
                 success: false,
                 error: error.message
@@ -253,7 +304,10 @@ app.get(
     }
 );
 
+// ==============================
 // UNKNOWN ROUTES
+// ==============================
+
 app.use((req, res) => {
     res.status(404).json({
         success: false,
@@ -261,9 +315,15 @@ app.use((req, res) => {
     });
 });
 
+// ==============================
 // GLOBAL ERROR HANDLER
+// ==============================
+
 app.use((error, req, res, next) => {
-    console.error("Server error:", error.message);
+    console.error(
+        "Server error:",
+        error.message
+    );
 
     if (res.headersSent) {
         return next(error);
@@ -275,9 +335,12 @@ app.use((error, req, res, next) => {
     });
 });
 
+// ==============================
 // START SERVER
+// ==============================
+
 app.listen(PORT, () => {
     console.log(
-        `JUSTL SECURITY API running on port ${PORT}`
+        `JUSTL SECURITY V2.5 API running on port ${PORT}`
     );
 });
