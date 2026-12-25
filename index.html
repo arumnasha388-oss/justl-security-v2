@@ -4,16 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#020805">
+
 <title>JUSTL SECURITY | Cyber Intelligence</title>
-<link rel="stylesheet" href="style.css">
+
+<link rel="stylesheet" href="style.css?v=26">
 </head>
 
 <body>
 
 <div class="overlay" id="overlay"></div>
 
-<button class="hamburger" id="hamburger"
-aria-label="Buka menu">☰</button>
+<button
+    class="hamburger"
+    id="hamburger"
+    aria-label="Buka menu">
+    ☰
+</button>
 
 <aside class="sidebar" id="sidebar">
 
@@ -25,36 +31,45 @@ aria-label="Buka menu">☰</button>
     <nav>
 
         <p class="nav-title">MAIN MENU</p>
+
         <button class="nav-item active" data-page="dashboard">
             ▣ Dashboard
         </button>
+
         <button class="nav-item" data-page="assistant">
             ◈ AI Assistant
         </button>
 
         <p class="nav-title">INVESTIGATION</p>
+
         <button class="nav-item" data-page="ip">
             ⌁ IP Analyzer
         </button>
+
         <button class="nav-item" data-page="email">
             ✉ Email Analyzer
         </button>
+
         <button class="nav-item" data-page="username">
             ◎ Username Search
         </button>
+
         <button class="nav-item" data-page="domain">
             ⌘ Domain Checker
         </button>
 
         <p class="nav-title">SECURITY CENTER</p>
+
         <button class="nav-item" data-page="scam">
             ⚠ Scam Detection
         </button>
+
         <button class="nav-item" data-page="evidence">
             ▤ Evidence Storage
         </button>
 
         <p class="nav-title">SYSTEM</p>
+
         <button class="nav-item" data-page="about">
             ⓘ About System
         </button>
@@ -71,14 +86,16 @@ aria-label="Buka menu">☰</button>
 
 <main class="main">
 
-<!-- DASHBOARD -->
+<!-- ================= DASHBOARD ================= -->
 
 <section class="page active" id="page-dashboard">
 
     <div class="topbar">
         <div>
             <p class="status-text">● CHECKING SYSTEM</p>
+
             <h1>JUSTL SECURITY</h1>
+
             <p>AI-POWERED CYBER INTELLIGENCE</p>
         </div>
     </div>
@@ -113,190 +130,261 @@ aria-label="Buka menu">☰</button>
     </div>
 
     <div class="panel">
+
         <h3>◈ SYSTEM OVERVIEW</h3>
+
         <p>JUSTL SECURITY V2.5</p>
+
         <p id="backendStatus">Backend: CHECKING...</p>
+
         <p id="virusTotalStatus">VirusTotal: CHECKING...</p>
+
     </div>
 
     <div class="panel">
+
         <h3>⌘ SECURITY NOTICE</h3>
+
         <p>
-        Gunakan sistem untuk investigasi keamanan yang sah,
-        analisis bukti, dan perlindungan komunitas.
+            Gunakan sistem untuk investigasi keamanan yang sah,
+            analisis bukti, dan perlindungan komunitas.
         </p>
+
     </div>
 
 </section>
 
-<!-- AI ASSISTANT -->
+<!-- ================= AI ASSISTANT ================= -->
 
 <section class="page" id="page-assistant">
-    <div class="panel">
-        <h2>◈ AI SECURITY ASSISTANT</h2>
-        <p>Masukkan pertanyaan atau bukti yang ingin dianalisis.</p>
 
-        <textarea id="assistantInput"
-        placeholder="Masukkan pertanyaan..."></textarea>
+    <div class="panel">
+
+        <h2>◈ AI SECURITY ASSISTANT</h2>
+
+        <p>
+            Masukkan pertanyaan atau bukti yang ingin dianalisis.
+        </p>
+
+        <textarea
+            id="assistantInput"
+            placeholder="Masukkan pertanyaan...">
+        </textarea>
 
         <button class="action-btn" id="assistantButton">
             ANALYZE
         </button>
 
         <div class="result" id="assistantResult"></div>
+
     </div>
+
 </section>
 
-<!-- IP ANALYZER -->
+<!-- ================= IP ANALYZER ================= -->
 
 <section class="page" id="page-ip">
+
     <div class="panel">
+
         <h2>⌁ IP ADDRESS ANALYZER</h2>
 
-        <input id="ipInput"
-        type="text"
-        placeholder="Masukkan alamat IP">
+        <input
+            id="ipInput"
+            type="text"
+            placeholder="Masukkan alamat IP">
 
         <button class="action-btn" id="ipButton">
             ANALYZE IP
         </button>
 
         <div class="result" id="ipResult"></div>
+
     </div>
+
 </section>
 
-<!-- EMAIL ANALYZER -->
+<!-- ================= EMAIL ANALYZER ================= -->
 
 <section class="page" id="page-email">
+
     <div class="panel">
+
         <h2>✉ EMAIL ANALYZER</h2>
 
-        <input id="emailInput"
-        type="email"
-        placeholder="Masukkan alamat email">
+        <input
+            id="emailInput"
+            type="email"
+            placeholder="Masukkan alamat email">
 
         <button class="action-btn" id="emailButton">
             CHECK EMAIL
         </button>
 
         <div class="result" id="emailResult"></div>
+
     </div>
+
 </section>
 
-<!-- USERNAME SEARCH -->
+<!-- ================= USERNAME SEARCH ================= -->
 
 <section class="page" id="page-username">
+
     <div class="panel">
+
         <h2>◎ USERNAME INVESTIGATION</h2>
 
-        <input id="usernameInput"
-        type="text"
-        placeholder="Masukkan username">
+        <input
+            id="usernameInput"
+            type="text"
+            placeholder="Masukkan username">
 
         <button class="action-btn" id="usernameButton">
             SEARCH
         </button>
 
         <div class="result" id="usernameResult"></div>
+
     </div>
+
 </section>
 
-<!-- DOMAIN CHECKER -->
+<!-- ================= DOMAIN CHECKER ================= -->
 
 <section class="page" id="page-domain">
+
     <div class="panel">
+
         <h2>⌘ VIRUSTOTAL DOMAIN SCANNER</h2>
 
         <p>
-        Masukkan URL yang ingin diperiksa melalui
-        VirusTotal Security Intelligence.
+            Masukkan URL yang ingin diperiksa melalui
+            VirusTotal Security Intelligence.
         </p>
 
-        <input id="domainInput"
-        type="url"
-        placeholder="https://example.com">
+        <input
+            id="domainInput"
+            type="url"
+            placeholder="https://example.com">
 
         <button class="action-btn" id="scanButton">
             🔍 SCAN URL
         </button>
 
         <div class="result" id="domainResult"></div>
+
     </div>
+
 </section>
 
-<!-- SCAM DETECTION -->
+<!-- ================= SCAM DETECTION ================= -->
 
 <section class="page" id="page-scam">
+
     <div class="panel">
+
         <h2>⚠ SCAM DETECTION</h2>
 
-        <textarea id="scamInput"
-        placeholder="Masukkan teks atau bukti yang ingin diperiksa..."></textarea>
+        <textarea
+            id="scamInput"
+            placeholder="Masukkan teks atau bukti yang ingin diperiksa...">
+        </textarea>
 
         <button class="action-btn" id="scamButton">
             SCAN EVIDENCE
         </button>
 
         <div class="result" id="scamResult"></div>
+
     </div>
+
 </section>
 
-<!-- EVIDENCE STORAGE -->
+<!-- ================= EVIDENCE STORAGE ================= -->
 
 <section class="page" id="page-evidence">
+
     <div class="panel">
+
         <h2>▤ EVIDENCE STORAGE</h2>
 
-        <input id="evidenceTitle"
-        type="text"
-        placeholder="Judul laporan">
+        <input
+            id="evidenceTitle"
+            type="text"
+            placeholder="Judul laporan">
 
-        <textarea id="evidenceContent"
-        placeholder="Isi laporan atau bukti..."></textarea>
+        <textarea
+            id="evidenceContent"
+            placeholder="Isi laporan atau bukti...">
+        </textarea>
 
         <button class="action-btn" id="saveEvidenceButton">
             SAVE REPORT
         </button>
+
     </div>
 
     <div class="panel">
+
         <h3>◈ SAVED REPORTS</h3>
+
         <div id="evidenceList">
             Belum ada laporan.
         </div>
+
     </div>
+
 </section>
 
-<!-- ABOUT -->
+<!-- ================= ABOUT ================= -->
 
 <section class="page" id="page-about">
+
     <div class="panel">
+
         <h2>◈ JUSTL SECURITY V2.5</h2>
 
         <p>SYSTEM NAME: JUSTL SECURITY</p>
+
         <p>VERSION: 2.5.0</p>
+
         <p>PLATFORM: WEB DASHBOARD</p>
+
         <p>THEME: NEON GREEN × BLACK</p>
+
         <p>BACKEND: RAILWAY NODE.JS</p>
+
         <p>INTELLIGENCE: VIRUSTOTAL API</p>
+
         <p>PURPOSE: CYBER SECURITY INVESTIGATION</p>
 
         <br>
 
         <p>
-        Developed for digital safety and community protection.
+            Developed for digital safety and community protection.
         </p>
+
     </div>
+
 </section>
 
+<!-- ================= FOOTER ================= -->
+
 <footer>
+
     JUSTL SECURITY © 2026
+
     <br>
+
     AI-POWERED CYBER INTELLIGENCE
+
 </footer>
 
 </main>
 
-<script src="script.js"></script>
+<!-- CACHE VERSION 26 -->
+<script src="script.js?v=26"></script>
+
 </body>
 </html>
