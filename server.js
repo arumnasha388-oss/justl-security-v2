@@ -18,13 +18,13 @@ allowedHeaders: ["Content-Type", "Authorization"]
 
 app.use(express.json({ limit: "10kb" }));
 
-// Basic request limiter: maximum 4 requests per minute.
+// Rate limiter
 const requests = new Map();
 
 function rateLimit(req, res, next) {
 const now = Date.now();
 const key = req.ip;
-const windowMs = 60 * 1000;
+const windowMs = 60000;
 
 const recent = (requests.get(key) || [])
 .filter(time => now - time < windowMs);
@@ -32,7 +32,7 @@ const recent = (requests.get(key) || [])
 if (recent.length >= 4) {
 return res.status(429).json({
 success: false,
-error: "Rate limit exceeded. Try again later."
+error: "Rate limit exceeded."
 });
 }
 
@@ -42,19 +42,17 @@ requests.set(key, recent);
 next();
 }
 
-// Private API authentication.
+// Authentication
 function authenticate(req, res, next) {
 if (!APP_ACCESS_TOKEN) {
 return res.status(503).json({
 success: false,
-error: "API authentication is not configured."
+error: "Authentication is not configured."
 });
 }
 
-const authorization = req.headers.authorization || "";
-const token = authorization.startsWith("Bearer ")
-? authorization.slice(7)
-: "";
+const token = (req.headers.authorization || "")
+.replace(/^Bearer\s+/i, "");
 
 if (token !== APP_ACCESS_TOKEN) {
 return res.status(401).json({
@@ -66,7 +64,7 @@ error: "Unauthorized."
 next();
 }
 
-// Health endpoint.
+// Health
 app.get("/health", (req, res) => {
 res.json({
 success: true,
@@ -82,7 +80,7 @@ timestamp: new Date().toISOString()
 });
 });
 
-// VirusTotal URL analysis.
+// URL submission
 app.post(
 "/api/virustotal/url",
 authenticate,
@@ -92,15 +90,13 @@ try {
 if (!VIRUSTOTAL_API_KEY) {
 return res.status(503).json({
 success: false,
-error: "VirusTotal API is not connected."
+error: "VirusTotal is not connected."
 });
 }
 
-  const target = req.body.url;
-
   if (
-    typeof target !== "string" ||
-    target.length > 2048
+    typeof req.body.url !== "string" ||
+    req.body.url.length > 2048
   ) {
     return res.status(400).json({
       success: false,
@@ -111,11 +107,11 @@ error: "VirusTotal API is not connected."
   let parsed;
 
   try {
-    parsed = new URL(target);
+    parsed = new URL(req.body.url);
   } catch {
     return res.status(400).json({
       success: false,
-      error: "URL format is invalid."
+      error: "Invalid URL format."
     });
   }
 
@@ -126,7 +122,7 @@ error: "VirusTotal API is not connected."
   ) {
     return res.status(400).json({
       success: false,
-      error: "Only public HTTP/HTTPS URLs are accepted."
+      error: "Only HTTP/HTTPS URLs are accepted."
     });
   }
 
@@ -141,29 +137,31 @@ error: "VirusTotal API is not connected."
         "x-apikey": VIRUSTOTAL_API_KEY,
         "Content-Type": "application/x-www-form-urlencoded"
       },
-      body
+      body,
+      signal: AbortSignal.timeout(15000)
     }
   );
 
   const data = await response.json();
 
   if (!response.ok) {
-    return res.status(response.status === 429 ? 429 : 502).json({
+    return res.status(502).json({
       success: false,
       error: "VirusTotal request failed.",
+      status: response.status,
       details: data.error?.message || "External API error."
     });
   }
 
-  return res.json({
+  res.json({
     success: true,
     message: "URL submitted to VirusTotal.",
     analysis_id: data.data.id,
     status: data.data.attributes.status
   });
 
-} catch (error) {
-  return res.status(500).json({
+} catch {
+  res.status(500).json({
     success: false,
     error: "Internal server error."
   });
@@ -172,7 +170,7 @@ error: "VirusTotal API is not connected."
 }
 );
 
-// VirusTotal analysis result.
+// Get analysis result
 app.get(
 "/api/virustotal/analysis/:id",
 authenticate,
@@ -182,16 +180,13 @@ try {
 if (!VIRUSTOTAL_API_KEY) {
 return res.status(503).json({
 success: false,
-error: "VirusTotal API is not connected."
+error: "VirusTotal is not connected."
 });
 }
 
   const id = req.params.id;
 
-  if (
-    typeof id !== "string" ||
-    !/^[A-Za-z0-9_-]{1,150}$/.test(id)
-  ) {
+  if (!/^[A-Za-z0-9_-]{1,150}$/.test(id)) {
     return res.status(400).json({
       success: false,
       error: "Invalid analysis ID."
@@ -203,27 +198,28 @@ error: "VirusTotal API is not connected."
     {
       headers: {
         "x-apikey": VIRUSTOTAL_API_KEY
-      }
+      },
+      signal: AbortSignal.timeout(15000)
     }
   );
 
   const data = await response.json();
 
   if (!response.ok) {
-    return res.status(response.status === 429 ? 429 : 502).json({
+    return res.status(502).json({
       success: false,
       error: "Unable to retrieve analysis.",
-      details: data.error?.message || "External API error."
+      status: response.status
     });
   }
 
-  return res.json({
+  res.json({
     success: true,
     analysis: data.data
   });
 
 } catch {
-  return res.status(500).json({
+  res.status(500).json({
     success: false,
     error: "Internal server error."
   });
@@ -231,6 +227,14 @@ error: "VirusTotal API is not connected."
 
 }
 );
+
+// Unknown routes
+app.use((req, res) => {
+res.status(404).json({
+success: false,
+error: "Endpoint not found."
+});
+});
 
 app.listen(PORT, () => {
 console.log("JUSTL SECURITY API running on port ${PORT}");
