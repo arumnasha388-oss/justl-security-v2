@@ -9,3 +9,41 @@
 @media(max-width:900px){.sidebar{width:260px;transform:translateX(-105%);transition:transform .25s ease}.sidebar.open{transform:translateX(0)}.main{width:100%;margin-left:0;padding:78px 20px 24px}.hamburger{display:block}.overlay.show{display:block;position:fixed;z-index:20;inset:0;background:rgba(0,0,0,.68);backdrop-filter:blur(3px)}.welcome-visual{right:4%;opacity:.75}}
 @media(max-width:620px){.main{padding:74px 15px 20px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat-card{padding:15px;min-height:116px}.stat-card p{font-size:8px}.stat-card h2{font-size:22px}.panel{padding:19px;margin:12px 0}.welcome{padding:23px 20px;min-height:250px}.welcome-visual{right:-50px;opacity:.23}.welcome-copy{max-width:100%}.topbar{padding-bottom:18px}.topbar-badge{display:none}.topbar h1{font-size:28px}.nav-item{padding:13px}.action-btn{width:100%}.section-caption{display:none}.system-panel{padding:4px 14px}.system-row{gap:9px}.system-row strong{font-size:8px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+/* JUSTL SECURITY V3.4 — ambient motion and light effects */
+body{isolation:isolate;overflow-x:hidden}
+body:after{content:"";position:fixed;z-index:-1;inset:-25%;pointer-events:none;background:radial-gradient(circle at 20% 25%,rgba(54,226,161,.10),transparent 22%),radial-gradient(circle at 78% 72%,rgba(35,147,210,.10),transparent 25%);filter:blur(30px);animation:ambientDrift 18s ease-in-out infinite alternate}
+@keyframes ambientDrift{0%{transform:translate3d(-2%,0,0) scale(1)}100%{transform:translate3d(3%,2%,0) scale(1.08)}}
+.sidebar{box-shadow:12px 0 50px rgba(0,0,0,.18)}
+.brand h2{text-shadow:0 0 22px rgba(72,223,160,.22)}
+.nav-item{position:relative;overflow:hidden}
+.nav-item:after{content:"";position:absolute;top:-80%;left:-45%;width:35%;height:260%;transform:rotate(25deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);transition:left .55s ease}
+.nav-item:hover:after{left:125%}
+.welcome{isolation:isolate}
+.welcome:before{content:"";position:absolute;z-index:-1;inset:-1px;background:linear-gradient(115deg,transparent 25%,rgba(72,223,160,.11),transparent 65%);transform:translateX(-100%);animation:welcomeSweep 8s ease-in-out infinite}
+@keyframes welcomeSweep{0%,35%{transform:translateX(-100%)}70%,100%{transform:translateX(100%)}}
+.welcome:after{animation:glowPulse 6s ease-in-out infinite alternate}
+@keyframes glowPulse{from{opacity:.45;transform:scale(.9)}to{opacity:1;transform:scale(1.12)}}
+.orbit-one{animation:orbitSpin 22s linear infinite}
+.orbit-two{animation:orbitSpin 28s linear infinite reverse}
+@keyframes orbitSpin{to{rotate:360deg}}
+.core-shield{animation:shieldPulse 4s ease-in-out infinite;position:relative}
+.core-shield:after{content:"";position:absolute;inset:-12px;border:1px solid rgba(72,223,160,.18);border-radius:30px;animation:shieldRing 3.2s ease-out infinite}
+@keyframes shieldPulse{0%,100%{box-shadow:0 0 25px rgba(55,220,158,.14),inset 0 0 18px rgba(55,220,158,.08)}50%{box-shadow:0 0 65px rgba(55,220,158,.32),inset 0 0 28px rgba(55,220,158,.16)}}
+@keyframes shieldRing{0%{transform:scale(.86);opacity:.65}100%{transform:scale(1.35);opacity:0}}
+.stat-card,.panel{transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease}
+.stat-card:hover,.panel:hover{transform:translateY(-3px);border-color:rgba(72,223,160,.3);box-shadow:0 18px 55px rgba(0,0,0,.28),0 0 24px rgba(72,223,160,.055)}
+.stat-icon{filter:drop-shadow(0 0 8px rgba(72,223,160,.35))}
+.status-dot{animation:dotBeat 2s ease-in-out infinite}
+@keyframes dotBeat{0%,100%{opacity:1;box-shadow:0 0 7px var(--accent)}50%{opacity:.55;box-shadow:0 0 17px var(--accent)}}
+.action-btn{position:relative;overflow:hidden}
+.action-btn:before{content:"";position:absolute;inset:0;transform:translateX(-120%);background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transition:transform .65s ease}
+.action-btn:hover:before{transform:translateX(120%)}
+input:focus,textarea:focus{box-shadow:0 0 0 3px rgba(72,223,160,.09),0 0 22px rgba(72,223,160,.10)}
+.result.show{animation:resultReveal .35s ease}
+@keyframes resultReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page.active .page-heading{animation:headingReveal .4s ease both}
+@keyframes headingReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:620px){.stat-card:hover,.panel:hover{transform:none}.welcome:before{animation-duration:12s}}
+@media(prefers-reduced-motion:reduce){body:after,.welcome:before,.welcome:after,.orbit-one,.orbit-two,.core-shield,.core-shield:after,.status-dot{animation:none!important}}

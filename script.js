@@ -388,22 +388,37 @@ async function analyzePhone() {
 
 NUMBER INFORMATION
 
-Number       : ${displayValue(r.international)}
-Country      : ${displayValue(r.country)}
-Country Code : ${displayValue(r.country_code)}
-Number Type  : ${displayValue(r.number_type)}
+International : ${displayValue(r.international)}
+National      : ${displayValue(r.national_format)}
+E.164         : ${displayValue(r.e164)}
+Country       : ${displayValue(r.country)}
+Calling Code  : ${displayValue(r.country_code)}
+National No.  : ${displayValue(r.national_number)}
+Extension     : ${displayValue(r.extension)}
+
+NUMBER CLASSIFICATION
+
+Number Type   : ${displayValue(r.number_type)}
+Line Category : ${displayValue(r.line_category)}
+
+NETWORK / REGION
+
+Original Carrier : ${displayValue(r.original_carrier)}
+Current Carrier  : ${displayValue(r.current_carrier)}
+City / Area      : ${displayValue(r.area_or_city)}
 
 VALIDATION
 
-Valid        : ${r.valid ? "YES" : "NO"}
-Possible     : ${r.possible ? "YES" : "NO"}
+Valid         : ${r.valid ? "YES" : "NO"}
+Possible      : ${r.possible ? "YES" : "NO"}
 
-SOURCE       : ${displayValue(data.source)}
-Timestamp    : ${displayValue(data.timestamp)}
+SOURCE        : ${displayValue(data.source)}
+Timestamp     : ${displayValue(data.timestamp)}
 
-NOTICE
-Metadata penomoran tidak menunjukkan identitas
-pemilik, operator terkini, kota, atau lokasi aktual.
+DATA LIMITATION
+Kota dan operator tidak tersedia dari metadata
+penomoran yang digunakan. Nomor seluler tidak
+menunjukkan lokasi aktual pemilik.
 
 [ END OF REPORT ]
         `.trim();
@@ -683,5 +698,5 @@ document.querySelectorAll("[data-jump]").forEach(button => {
     });
 });
 
-console.log("JUSTL SECURITY V3.3 script loaded successfully.");
+console.log("JUSTL SECURITY V3.4 script loaded successfully.");
 console.log("IP Analyzer API:", API_URL + "/api/ip/analyze");

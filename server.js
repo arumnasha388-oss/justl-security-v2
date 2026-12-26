@@ -117,7 +117,7 @@ app.get("/health", (req, res) => {
 res.json({
 success: true,
 system: "JUSTL SECURITY",
-version: "3.3",
+version: "3.4",
 backend: "online",
 
     integrations: {
@@ -277,7 +277,7 @@ const inputIP = req.body?.ip;
 
 
 // ==========================================
-// PHONE NUMBER INTELLIGENCE V3.2
+// PHONE NUMBER INTELLIGENCE V3.4
 // Metadata penomoran publik, bukan identifikasi pribadi.
 // ==========================================
 
@@ -301,11 +301,28 @@ app.post("/api/phone/analyze", phoneRateLimit, (req, res) => {
             });
         }
 
+        const numberType = phone.getType() || "Tidak diketahui";
+        const nationalNumber = phone.nationalNumber || "";
         const result = {
             international: phone.formatInternational(),
+            national_format: phone.formatNational(),
+            e164: phone.number,
             country: phone.country || "Tidak tersedia",
             country_code: "+" + phone.countryCallingCode,
-            number_type: phone.getType() || "Tidak diketahui",
+            national_number: nationalNumber || "Tidak tersedia",
+            number_type: numberType,
+            line_category: numberType === "MOBILE" ? "Nomor seluler" :
+                numberType === "FIXED_LINE" ? "Telepon tetap" :
+                numberType === "FIXED_LINE_OR_MOBILE" ? "Telepon tetap / seluler" :
+                numberType === "TOLL_FREE" ? "Bebas biaya" :
+                numberType === "PREMIUM_RATE" ? "Tarif premium" :
+                numberType === "VOIP" ? "VoIP" :
+                numberType === "PERSONAL_NUMBER" ? "Nomor personal" :
+                "Tidak dapat diklasifikasikan",
+            extension: phone.ext || "Tidak ada",
+            area_or_city: "Tidak tersedia dari metadata nomor ini",
+            original_carrier: "Tidak tersedia dari sumber metadata",
+            current_carrier: "Tidak dapat diverifikasi",
             valid: phone.isValid(),
             possible: phone.isPossible()
         };
@@ -316,7 +333,7 @@ app.post("/api/phone/analyze", phoneRateLimit, (req, res) => {
             result,
             source: "libphonenumber-js",
             timestamp: new Date().toISOString(),
-            notice: "Metadata berdasarkan pola penomoran. Tidak mengungkap nama pemilik, operator terkini, kota, atau lokasi real-time."
+            notice: "Metadata pola penomoran. Operator asal/terkini, kota, lokasi aktual, dan identitas pemilik tidak tersedia dari sumber ini."
         });
     } catch (error) {
         console.error("Phone Analyzer Error:", error.message);
@@ -666,5 +683,5 @@ res.status(500).json({
 // ==========================================
 
 app.listen(PORT, () => {
-console.log("JUSTL SECURITY V3.3 running on port ${PORT}");
+console.log("JUSTL SECURITY V3.4 running on port ${PORT}");
 });
