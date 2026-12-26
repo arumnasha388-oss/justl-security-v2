@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#020805"><title>JUSTL SECURITY | Cyber Intelligence</title>
 
-<link rel="stylesheet" href="style.css?v=31">
+<link rel="stylesheet" href="style.css?v=32">
 
 </head><body><div class="overlay" id="overlay"></div><button
 class="hamburger"
@@ -38,12 +38,8 @@ type="button">
         ⌁ IP Analyzer
     </button>
 
-    <button class="nav-item" data-page="email" type="button">
-        ✉ Email Analyzer
-    </button>
-
-    <button class="nav-item" data-page="username" type="button">
-        ◎ Username Search
+    <button class="nav-item" data-page="phone" type="button">
+        ☎ Phone Intelligence
     </button>
 
     <button class="nav-item" data-page="domain" type="button">
@@ -69,7 +65,7 @@ type="button">
 </nav>
 
 <div class="sidebar-footer">
-    JUSTL SECURITY V3.1
+    JUSTL SECURITY V3.2
     <br>
     CYBER INTELLIGENCE
 </div>
@@ -89,8 +85,9 @@ type="button">
     </div>
 
     <div class="welcome">
-        Digital Security & Investigation Center.
-        Welcome, Administrator.
+        <span class="eyebrow">SECURITY OPERATIONS CENTER</span>
+        <h2>Digital Security &amp; Investigation Center</h2>
+        <p>Selamat datang di pusat pemantauan JUSTL SECURITY.</p>
     </div>
 
     <div class="stats-grid">
@@ -121,7 +118,7 @@ type="button">
 
         <h3>◈ SYSTEM OVERVIEW</h3>
 
-        <p>JUSTL SECURITY V3.1</p>
+        <p>JUSTL SECURITY V3.2</p>
 
         <p id="backendStatus">Backend: CHECKING...</p>
 
@@ -196,60 +193,22 @@ type="button">
 
 </section>
 
-<!-- EMAIL ANALYZER -->
+<!-- PHONE NUMBER INTELLIGENCE -->
 
-<section class="page" id="page-email">
-
-    <div class="panel">
-
-        <h2>✉ EMAIL ANALYZER</h2>
-
-        <p>
-            Periksa format dan indikasi risiko alamat email.
-        </p>
-
-        <input
-            id="emailInput"
-            type="email"
-            placeholder="Masukkan alamat email"
-            autocomplete="off">
-
-        <button class="action-btn" id="emailButton" type="button">
-            CHECK EMAIL
-        </button>
-
-        <div class="result" id="emailResult"></div>
-
+<section class="page" id="page-phone">
+    <div class="page-heading">
+        <span class="eyebrow">INVESTIGATION / PHONE</span>
+        <h1>PHONE NUMBER INTELLIGENCE</h1>
+        <p>Periksa metadata dasar nomor telepon internasional.</p>
     </div>
-
-</section>
-
-<!-- USERNAME SEARCH -->
-
-<section class="page" id="page-username">
-
     <div class="panel">
-
-        <h2>◎ USERNAME INVESTIGATION</h2>
-
-        <p>
-            Periksa jejak username pada sumber publik.
-        </p>
-
-        <input
-            id="usernameInput"
-            type="text"
-            placeholder="Masukkan username"
-            autocomplete="off">
-
-        <button class="action-btn" id="usernameButton" type="button">
-            SEARCH
-        </button>
-
-        <div class="result" id="usernameResult"></div>
-
+        <label for="phoneInput">PHONE NUMBER</label>
+        <input id="phoneInput" type="tel" inputmode="tel" placeholder="+62 812 3456 7890" autocomplete="tel">
+        <p class="field-hint">Gunakan format internasional, misalnya +62 untuk Indonesia.</p>
+        <button class="action-btn" id="phoneButton" type="button">ANALYZE NUMBER</button>
+        <div class="result" id="phoneResult" aria-live="polite"></div>
+        <p class="privacy-note">Hasil hanya metadata penomoran. Sistem tidak mengidentifikasi pemilik atau lokasi aktual nomor.</p>
     </div>
-
 </section>
 
 <!-- DOMAIN CHECKER -->
@@ -351,7 +310,7 @@ type="button">
 
     <div class="panel">
 
-        <h2>◈ JUSTL SECURITY V3.1</h2>
+        <h2>◈ JUSTL SECURITY V3.2</h2>
 
         <p>SYSTEM NAME: JUSTL SECURITY</p>
 
@@ -389,5 +348,5 @@ type="button">
     AI-POWERED CYBER INTELLIGENCE
 </footer>
 
-</main><!-- JAVASCRIPT CACHE VERSION 31 --><script src="script.js?v=31" defer></script></body>
+</main><!-- JAVASCRIPT CACHE VERSION 31 --><script src="script.js?v=32" defer></script></body>
 </html>

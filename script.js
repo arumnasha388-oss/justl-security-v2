@@ -348,54 +348,77 @@ Timestamp   : ${displayValue(data.timestamp)}
 }
 
 // ==============================
-// EMAIL ANALYZER
+// PHONE NUMBER INTELLIGENCE
 // ==============================
 
-if ($("emailButton")) {
-    $("emailButton").addEventListener("click", () => {
-        const email = $("emailInput")?.value.trim();
+if ($("phoneButton")) {
+    $("phoneButton").addEventListener("click", analyzePhone);
+}
 
-        if (!email) {
-            showResult("emailResult", "Masukkan alamat email.");
-            return;
-        }
-
-        const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-        showResult(
-            "emailResult",
-            validEmail.test(email)
-                ? "Format email valid. Reputasi dan keamanan email belum diperiksa."
-                : "Format email tidak valid."
-        );
-
-        investigationCount++;
-        updateCounters();
+if ($("phoneInput")) {
+    $("phoneInput").addEventListener("keydown", event => {
+        if (event.key === "Enter") analyzePhone();
     });
 }
 
-// ==============================
-// USERNAME SEARCH
-// ==============================
+async function analyzePhone() {
+    const phone = $("phoneInput")?.value.trim();
 
-if ($("usernameButton")) {
-    $("usernameButton").addEventListener("click", () => {
-        const username = $("usernameInput")?.value.trim();
+    if (!phone) {
+        showResult("phoneResult", "Masukkan nomor telepon terlebih dahulu.");
+        return;
+    }
 
-        if (!username) {
-            showResult("usernameResult", "Masukkan username.");
-            return;
+    const normalText = $("phoneButton").textContent;
+    setLoading("phoneButton", true, normalText);
+    showResult("phoneResult", "JUSTL PHONE INTELLIGENCE\n\nSedang memeriksa metadata nomor...");
+
+    try {
+        const response = await fetch(API_URL + "/api/phone/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ phone })
+        });
+
+        const data = await getJSON(response);
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || "Analisis nomor gagal.");
         }
 
-        showResult(
-            "usernameResult",
-            "Username diterima: " + username +
-            "\nPencarian lintas platform belum terhubung ke sumber data."
-        );
+        const r = data.result || {};
+        const report = `
+[ JUSTL PHONE INTELLIGENCE ]
 
+NUMBER INFORMATION
+
+Number       : ${displayValue(r.international)}
+Country      : ${displayValue(r.country)}
+Country Code : ${displayValue(r.country_code)}
+Number Type  : ${displayValue(r.number_type)}
+
+VALIDATION
+
+Valid        : ${r.valid ? "YES" : "NO"}
+Possible     : ${r.possible ? "YES" : "NO"}
+
+SOURCE       : ${displayValue(data.source)}
+Timestamp    : ${displayValue(data.timestamp)}
+
+NOTICE
+Metadata penomoran tidak menunjukkan identitas
+pemilik, operator terkini, kota, atau lokasi aktual.
+
+[ END OF REPORT ]
+        `.trim();
+
+        showResult("phoneResult", report);
         investigationCount++;
         updateCounters();
-    });
+    } catch (error) {
+        showResult("phoneResult", "PHONE ANALYZER ERROR\n\n" + error.message);
+    } finally {
+        setLoading("phoneButton", false, normalText);
+    }
 }
 
 // ==============================
@@ -685,5 +708,5 @@ if ($("saveEvidenceButton")) {
 renderEvidence();
 updateCounters();
 
-console.log("JUSTL SECURITY script loaded successfully.");
+console.log("JUSTL SECURITY V3.2 script loaded successfully.");
 console.log("IP Analyzer API:", API_URL + "/api/ip/analyze");

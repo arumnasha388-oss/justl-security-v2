@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const net = require("node:net");
+const { parsePhoneNumberFromString } = require("libphonenumber-js");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -66,6 +67,7 @@ const scanRateLimit = createRateLimiter(4);
 const analysisRateLimit = createRateLimiter(15);
 const aiRateLimit = createRateLimiter(8);
 const ipRateLimit = createRateLimiter(15);
+const phoneRateLimit = createRateLimiter(10);
 
 // ==========================================
 // VIRUSTOTAL HELPER
@@ -115,7 +117,7 @@ app.get("/health", (req, res) => {
 res.json({
 success: true,
 system: "JUSTL SECURITY",
-version: "3.0",
+version: "3.2",
 backend: "online",
 
     integrations: {
@@ -128,7 +130,8 @@ backend: "online",
                 ? "configured"
                 : "not_connected",
 
-        ip_analyzer: "available"
+        ip_analyzer: "available",
+        phone_analyzer: "available"
     },
 
     ai_model: AI_MODEL,
@@ -271,6 +274,58 @@ const inputIP = req.body?.ip;
 }
 
 );
+
+
+// ==========================================
+// PHONE NUMBER INTELLIGENCE V3.2
+// Metadata penomoran publik, bukan identifikasi pribadi.
+// ==========================================
+
+app.post("/api/phone/analyze", phoneRateLimit, (req, res) => {
+    try {
+        const input = req.body?.phone;
+
+        if (typeof input !== "string" || !input.trim() || input.length > 40) {
+            return res.status(400).json({
+                success: false,
+                error: "Masukkan nomor telepon dengan format yang benar."
+            });
+        }
+
+        const phone = parsePhoneNumberFromString(input.trim());
+
+        if (!phone) {
+            return res.status(400).json({
+                success: false,
+                error: "Nomor tidak dapat dikenali. Gunakan format internasional, misalnya +628123456789."
+            });
+        }
+
+        const result = {
+            international: phone.formatInternational(),
+            country: phone.country || "Tidak tersedia",
+            country_code: "+" + phone.countryCallingCode,
+            number_type: phone.getType() || "Tidak diketahui",
+            valid: phone.isValid(),
+            possible: phone.isPossible()
+        };
+
+        return res.json({
+            success: true,
+            analyzer: "JUSTL PHONE INTELLIGENCE",
+            result,
+            source: "libphonenumber-js",
+            timestamp: new Date().toISOString(),
+            notice: "Metadata berdasarkan pola penomoran. Tidak mengungkap nama pemilik, operator terkini, kota, atau lokasi real-time."
+        });
+    } catch (error) {
+        console.error("Phone Analyzer Error:", error.message);
+        return res.status(500).json({
+            success: false,
+            error: "Terjadi kesalahan saat menganalisis nomor."
+        });
+    }
+});
 
 // ==========================================
 // JUSTL AI V2.9
@@ -611,5 +666,5 @@ res.status(500).json({
 // ==========================================
 
 app.listen(PORT, () => {
-console.log("JUSTL SECURITY V3.0 running on port ${PORT}");
+console.log("JUSTL SECURITY V3.2 running on port ${PORT}");
 });
