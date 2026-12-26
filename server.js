@@ -117,7 +117,7 @@ app.get("/health", (req, res) => {
 res.json({
 success: true,
 system: "JUSTL SECURITY",
-version: "3.2",
+version: "3.3",
 backend: "online",
 
     integrations: {
@@ -666,5 +666,5 @@ res.status(500).json({
 // ==========================================
 
 app.listen(PORT, () => {
-console.log("JUSTL SECURITY V3.2 running on port ${PORT}");
+console.log("JUSTL SECURITY V3.3 running on port ${PORT}");
 });

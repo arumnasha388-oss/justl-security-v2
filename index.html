@@ -2,9 +2,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#020805"><title>JUSTL SECURITY | Cyber Intelligence</title>
+    <meta name="theme-color" content="#080d18"><meta name="description" content="JUSTL SECURITY — Cyber Intelligence & Digital Investigation Center."><title>JUSTL SECURITY | Cyber Intelligence</title>
 
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=40">
 
 </head><body><div class="overlay" id="overlay"></div><button
 class="hamburger"
@@ -48,10 +48,6 @@ type="button">
 
     <p class="nav-title">SECURITY CENTER</p>
 
-    <button class="nav-item" data-page="scam" type="button">
-        ⚠ Scam Detection
-    </button>
-
     <button class="nav-item" data-page="evidence" type="button">
         ▤ Evidence Storage
     </button>
@@ -65,7 +61,7 @@ type="button">
 </nav>
 
 <div class="sidebar-footer">
-    JUSTL SECURITY V3.2
+    JUSTL SECURITY V3.3
     <br>
     CYBER INTELLIGENCE
 </div>
@@ -75,67 +71,41 @@ type="button">
 <section class="page active" id="page-dashboard">
 
     <div class="topbar">
-        <div>
-            <p class="status-text">● CHECKING SYSTEM</p>
-
-            <h1>JUSTL SECURITY</h1>
-
-            <p>AI-POWERED CYBER INTELLIGENCE</p>
+        <div class="topbar-copy">
+            <p class="status-text"><span class="status-dot"></span> SECURITY OPERATIONS / OVERVIEW</p>
+            <h1>JUSTL <span>SECURITY</span></h1>
+            <p class="topbar-subtitle">CYBER INTELLIGENCE PLATFORM</p>
         </div>
+        <div class="topbar-badge"><span class="badge-icon">JS</span><span><b>JUSTL SECURITY</b><small>CONTROL CENTER · V3.3</small></span></div>
     </div>
 
     <div class="welcome">
-        <span class="eyebrow">SECURITY OPERATIONS CENTER</span>
-        <h2>Digital Security &amp; Investigation Center</h2>
-        <p>Selamat datang di pusat pemantauan JUSTL SECURITY.</p>
+        <div class="welcome-copy">
+            <span class="eyebrow">DIGITAL DEFENSE • INTELLIGENCE • INSIGHT</span>
+            <h2>Investigation starts<br><span>with intelligence.</span></h2>
+            <p>Selamat datang di pusat kendali keamanan digital JUSTL SECURITY.</p>
+            <button class="welcome-link" type="button" data-jump="assistant">BUKA JUSTL AI <span>↗</span></button>
+        </div>
+        <div class="welcome-visual" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="core-shield">✦</div><span class="visual-tag tag-a">LIVE INTELLIGENCE</span><span class="visual-tag tag-b">SECURE SYSTEM</span></div>
     </div>
 
     <div class="stats-grid">
 
-        <div class="stat-card">
-            <p>INVESTIGATIONS</p>
-            <h2 id="investigationCount">00</h2>
-        </div>
+        <div class="stat-card"><span class="stat-icon">⌁</span><p>INVESTIGATIONS</p><h2 id="investigationCount">00</h2><small>Total sesi analisis</small></div>
 
-        <div class="stat-card">
-            <p>SCAM REPORTS</p>
-            <h2 id="scamCount">00</h2>
-        </div>
+        <div class="stat-card"><span class="stat-icon">⌘</span><p>DOMAINS CHECKED</p><h2 id="domainCount">00</h2><small>Pemeriksaan URL</small></div>
 
-        <div class="stat-card">
-            <p>DOMAINS CHECKED</p>
-            <h2 id="domainCount">00</h2>
-        </div>
-
-        <div class="stat-card">
-            <p>SYSTEM STATUS</p>
-            <h2 id="systemStatus">CHECKING</h2>
-        </div>
+        <div class="stat-card status-card"><span class="stat-icon">◉</span><p>SYSTEM STATUS</p><h2 id="systemStatus">CHECKING</h2><small>Backend connection</small></div>
 
     </div>
 
-    <div class="panel">
-
-        <h3>◈ SYSTEM OVERVIEW</h3>
-
-        <p>JUSTL SECURITY V3.2</p>
-
-        <p id="backendStatus">Backend: CHECKING...</p>
-
-        <p id="virusTotalStatus">VirusTotal: CHECKING...</p>
-
+    <div class="section-title"><div><span class="eyebrow">PLATFORM HEALTH</span><h2>System overview</h2></div><span class="section-caption">REAL-TIME STATUS</span></div>
+    <div class="panel system-panel">
+        <div class="system-row"><span class="system-symbol">⌘</span><div><b>JUSTL SECURITY API</b><small>Primary backend service</small></div><strong id="backendStatus">CHECKING...</strong></div>
+        <div class="system-row"><span class="system-symbol">◈</span><div><b>VirusTotal Intelligence</b><small>URL reputation integration</small></div><strong id="virusTotalStatus">CHECKING...</strong></div>
     </div>
 
-    <div class="panel">
-
-        <h3>⌘ SECURITY NOTICE</h3>
-
-        <p>
-            Gunakan sistem untuk investigasi keamanan yang sah,
-            analisis bukti, dan perlindungan komunitas.
-        </p>
-
-    </div>
+    <div class="notice-panel"><span class="notice-mark">i</span><div><b>Responsible use</b><p>Gunakan platform untuk investigasi keamanan yang sah, analisis informasi publik, dan perlindungan komunitas.</p></div></div>
 
 </section>
 
@@ -143,7 +113,8 @@ type="button">
 
 <section class="page" id="page-assistant">
 
-    <div class="panel">
+    <div class="page-heading"><span class="eyebrow">INTELLIGENCE / AI</span><h1>JUSTL AI Assistant</h1><p>Asisten analisis dan informasi keamanan digital.</p></div>
+    <div class="panel tool-panel">
 
         <h2>◈ AI SECURITY ASSISTANT</h2>
 
@@ -169,7 +140,8 @@ type="button">
 
 <section class="page" id="page-ip">
 
-    <div class="panel">
+    <div class="page-heading"><span class="eyebrow">INVESTIGATION / NETWORK</span><h1>IP Address Analyzer</h1><p>Periksa informasi jaringan dan indikator publik sebuah alamat IP.</p></div>
+    <div class="panel tool-panel">
 
         <h2>⌁ IP ADDRESS ANALYZER</h2>
 
@@ -215,7 +187,8 @@ type="button">
 
 <section class="page" id="page-domain">
 
-    <div class="panel">
+    <div class="page-heading"><span class="eyebrow">INVESTIGATION / URL</span><h1>Domain Intelligence</h1><p>Periksa reputasi URL melalui VirusTotal.</p></div>
+    <div class="panel tool-panel">
 
         <h2>⌘ VIRUSTOTAL DOMAIN SCANNER</h2>
 
@@ -240,37 +213,12 @@ type="button">
 
 </section>
 
-<!-- SCAM DETECTION -->
-
-<section class="page" id="page-scam">
-
-    <div class="panel">
-
-        <h2>⚠ SCAM DETECTION</h2>
-
-        <p>
-            Masukkan teks atau bukti yang ingin diperiksa.
-        </p>
-
-        <textarea
-            id="scamInput"
-            placeholder="Masukkan teks atau bukti yang ingin diperiksa..."></textarea>
-
-        <button class="action-btn" id="scamButton" type="button">
-            SCAN EVIDENCE
-        </button>
-
-        <div class="result" id="scamResult"></div>
-
-    </div>
-
-</section>
-
 <!-- EVIDENCE STORAGE -->
 
 <section class="page" id="page-evidence">
 
-    <div class="panel">
+    <div class="page-heading"><span class="eyebrow">WORKSPACE / RECORDS</span><h1>Evidence Storage</h1><p>Simpan catatan investigasi pada perangkat ini.</p></div>
+    <div class="panel tool-panel">
 
         <h2>▤ EVIDENCE STORAGE</h2>
 
@@ -292,7 +240,7 @@ type="button">
 
     </div>
 
-    <div class="panel">
+    <div class="panel saved-panel">
 
         <h3>◈ SAVED REPORTS</h3>
 
@@ -308,17 +256,18 @@ type="button">
 
 <section class="page" id="page-about">
 
-    <div class="panel">
+    <div class="page-heading"><span class="eyebrow">SYSTEM / INFORMATION</span><h1>About JUSTL SECURITY</h1><p>Informasi platform dan integrasi yang digunakan.</p></div>
+    <div class="panel tool-panel">
 
-        <h2>◈ JUSTL SECURITY V3.2</h2>
+        <h2>◈ JUSTL SECURITY V3.3</h2>
 
         <p>SYSTEM NAME: JUSTL SECURITY</p>
 
-        <p>VERSION: 3.1.0</p>
+        <p>VERSION: 3.3.0</p>
 
         <p>PLATFORM: WEB DASHBOARD</p>
 
-        <p>THEME: NEON GREEN × BLACK</p>
+        <p>THEME: GRAPHITE × EMERALD</p>
 
         <p>BACKEND: RAILWAY NODE.JS</p>
 
@@ -342,11 +291,7 @@ type="button">
 
 <!-- FOOTER -->
 
-<footer>
-    JUSTL SECURITY © 2026
-    <br>
-    AI-POWERED CYBER INTELLIGENCE
-</footer>
+<footer><span>JUSTL SECURITY</span> © 2026 <i>•</i> CYBER INTELLIGENCE PLATFORM</footer>
 
-</main><!-- JAVASCRIPT CACHE VERSION 31 --><script src="script.js?v=32" defer></script></body>
+</main><!-- JAVASCRIPT CACHE VERSION 31 --><script src="script.js?v=40" defer></script></body>
 </html>

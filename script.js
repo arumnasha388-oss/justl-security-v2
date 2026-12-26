@@ -49,11 +49,13 @@ function toggleMenu() {
 
     sidebar.classList.toggle("open");
     overlay.classList.toggle("show");
+    if (hamburger) hamburger.setAttribute("aria-expanded", sidebar.classList.contains("open") ? "true" : "false");
 }
 
 function closeMenu() {
     if (sidebar) sidebar.classList.remove("open");
     if (overlay) overlay.classList.remove("show");
+    if (hamburger) hamburger.setAttribute("aria-expanded", "false");
 }
 
 if (hamburger) {
@@ -143,7 +145,6 @@ checkBackend();
 
 let investigationCount = 0;
 let domainCount = 0;
-let scamCount = 0;
 
 function updateCounters() {
     if ($("investigationCount")) {
@@ -156,10 +157,6 @@ function updateCounters() {
             String(domainCount).padStart(2, "0");
     }
 
-    if ($("scamCount")) {
-        $("scamCount").textContent =
-            String(scamCount).padStart(2, "0");
-    }
 }
 
 // ==============================
@@ -561,36 +558,6 @@ async function scanDomain() {
 }
 
 // ==============================
-// SCAM DETECTION
-// ==============================
-
-if ($("scamButton")) {
-    $("scamButton").addEventListener("click", () => {
-        const evidence = $("scamInput")?.value.trim();
-
-        if (!evidence) {
-            showResult(
-                "scamResult",
-                "Masukkan teks atau bukti terlebih dahulu."
-            );
-            return;
-        }
-
-        showResult(
-            "scamResult",
-            "Bukti berhasil diterima.\n" +
-            "Pemeriksaan otomatis belum terhubung. " +
-            "Jangan menganggap teks ini sebagai hasil deteksi scam."
-        );
-
-        scamCount++;
-        investigationCount++;
-
-        updateCounters();
-    });
-}
-
-// ==============================
 // EVIDENCE STORAGE
 // ==============================
 
@@ -708,5 +675,13 @@ if ($("saveEvidenceButton")) {
 renderEvidence();
 updateCounters();
 
-console.log("JUSTL SECURITY V3.2 script loaded successfully.");
+document.querySelectorAll("[data-jump]").forEach(button => {
+    button.addEventListener("click", () => {
+        const targetPage = button.dataset.jump;
+        const nav = document.querySelector(`.nav-item[data-page="${targetPage}"]`);
+        if (nav) nav.click();
+    });
+});
+
+console.log("JUSTL SECURITY V3.3 script loaded successfully.");
 console.log("IP Analyzer API:", API_URL + "/api/ip/analyze");
